@@ -137,7 +137,7 @@ Evidence: `MarketFactoryV2.resolveMarket` authorizes either `marketOwner` or the
 
 Impact: if the product policy is that only a trusted APM administrator/owner may decide the outcome, creator resolution authority is broader than that policy. A market creator could resolve their own market after the deadline. This is not an exploit if creator-as-market-owner resolution is explicitly intended, but the policy must be unambiguous before real-money markets.
 
-Status: **HIGH-PRIORITY AUTHORIZATION POLICY CHECK**. No code changed. Confirm whether creator resolution is permitted. If not, future reviewed contract version should restrict resolution to the designated trusted resolver/admin and test unauthorized creator attempts.
+Historical status at the time of this V3 audit. The product owner subsequently confirmed Factory-Owner-only resolution. The V1 owner-only source correction was merged to Solidity main (merge `db3e243cf7a4a4f1c9bee03becd1274b8d8debf2`) with regression tests. The V2 owner-only implementation is recorded on a separate feature branch; do not treat it as merged/deployed without fresh verification. The configured deployed Factory still requires bytecode verification.
 
 ### C-003 — V2 reviewed ABI/artifact provenance is behind current Solidity branch
 
@@ -255,3 +255,21 @@ Important boundary:
 - The AI recommendation/review/research-again workflow remains a separate backend + admin UI audit item. It must be fail-closed: no AI-only resolution, no automatic resolution on rejection, and no keeper resolution.
 - CI was triggered for the updated branch; do not call this change verified until the new Hardhat CI and artifact build complete successfully.
 - No V1 changes, merge, deployment, or live transaction.
+
+
+## Resolver policy supersession — 2026-12-12
+
+The earlier C-002 finding and its creator-resolution examples are historical V3-era observations. Current APM product policy is unambiguous: **only the Factory Owner may approve and finalize a market result**. The market creator cannot resolve their own market.
+
+Verified follow-up evidence:
+- V1 Solidity owner-only source correction merged to the Solidity repository main: `db3e243cf7a4a4f1c9bee03becd1274b8d8debf2`.
+- V1 creator/participant rejection regression tests were included in the merged change.
+- V4 Resolve Panel now displays resolution controls only to the Factory Owner; V4 merge: `b4c12aebf6bc393f4f8848aae1d8153f983cd861`.
+
+Important limits:
+- The source-level correction does not change an already deployed immutable Factory.
+- The V4 frontend permission check is not a contract security boundary.
+- V2 owner-only changes must be checked against their current branch/CI/merge state before being treated as authoritative.
+- The exact deployed Factory address, runtime bytecode and owner must be verified before live use.
+
+The AI research → owner review → rejection/re-research → explicit owner approval → on-chain resolution workflow remains a separate application/backend acceptance item. No AI or Keeper resolution is allowed.

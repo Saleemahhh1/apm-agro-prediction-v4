@@ -1,4 +1,4 @@
-# Phase 4 Progression Audit — Final Gate Report
+> **Historical V3 audit — retained for provenance (2026-12-12):** This report's repository, branch, commit and CI references are V3-era evidence. It does not describe the current V4 main branch or prove that these changes were migrated. Use [V4 Phase Status](phase-status-and-acceptance.md) for the consolidated V4 status. The report's historical creator-or-owner resolver observations are superseded by the current owner-only policy; deployed bytecode must still be verified.\n\n# Phase 4 Progression Audit — Final Gate Report
 
 **Audit date:** 2026-12-10  
 **Application branch:** `feature/apm-commodity-intelligence-v2`  

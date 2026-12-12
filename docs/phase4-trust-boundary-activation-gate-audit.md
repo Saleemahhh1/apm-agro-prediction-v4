@@ -1,4 +1,6 @@
-> **Historical V3 audit snapshot (2026-12-12):** This report audits a V3 application branch and its recorded CI runs. It is retained as technical history, not as proof of current V4 implementation or live activation. See [V4 Phase Status](phase-status-and-acceptance.md) for current gates.\n\n# Phase 4 — Trust-Boundary and Activation-Gate Audit
+> **Historical V3 audit snapshot (2026-12-12):** This report audits a V3 application branch and its recorded CI runs. It is retained as technical history, not as proof of current V4 implementation or live activation. See [V4 Phase Status](phase-status-and-acceptance.md) for current gates.
+
+# Phase 4 — Trust-Boundary and Activation-Gate Audit
 
 **Audit date:** 2026-12-10  
 **Repository:** `Saleemahhh1/apm-agro-prediction-v3`  

@@ -1,8 +1,9 @@
 services:
   - type: web
-    name: apm-agro-api-bvln
+    name: apm-agro-api-v4
     runtime: node
     plan: free
+    region: oregon
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
@@ -14,7 +15,7 @@ services:
       - key: NODE_VERSION
         value: 22.22.0
       - key: API_PUBLIC_URL
-        value: https://apm-agro-api-bvln-z8bt.onrender.com
+        sync: false
       - key: CLIENT_URL
         value: https://apm-agro-prediction.vercel.app
       - key: COOKIE_NAME

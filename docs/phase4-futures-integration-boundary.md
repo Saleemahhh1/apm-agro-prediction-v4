@@ -71,7 +71,7 @@ A provider's presence on an exchange vendor list, an HTTPS hostname, or a succes
 
 ## Phase 4 acceptance gates
 
-1. CI passes for both the V3 application branch and the contract guard branch.
+1. CI passes for the exact V4 application candidate branch and the separately reviewed contract candidate branch. Historical V3 CI is not V4 verification.
 2. Unit tests cover quote identity/mode/price/timestamp, calendar authority/product/timezone/session/breaks/holidays, Nigeria weekend behavior, and fail-closed composition.
 3. A dedicated futures API is tested without modifying existing FAO or BNB routes.
 4. Provider entitlement, legal rights, exact symbols/rollover, and calendar source are documented before any live adapter is enabled.

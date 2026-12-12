@@ -1,4 +1,4 @@
-# Phase 5 Security Audit Register
+> **Historical V3 security register (2026-12-12):** The repository and working branch in this register are V3. Findings and commits are preserved as provenance; they must not be represented as V4 test/merge evidence unless separately verified in V4. Current V4 policy and gates are in [Phase Status](phase-status-and-acceptance.md).\n\n# Phase 5 Security Audit Register
 
 Last updated: 2026-12-11  
 Repository: `Saleemahhh1/apm-agro-prediction-v3`  

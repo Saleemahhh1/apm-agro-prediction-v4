@@ -1,4 +1,6 @@
-> **Historical V3 implementation snapshot (2026-12-12):** References below to the V3 application repository/branches are historical provenance. Do not infer V4 runtime activation or production readiness from them. Current V4 activation gates are listed in [Phase Status](phase-status-and-acceptance.md).\n\n# Phase 4 Keeper Safety — Implementation Checkpoint
+> **Historical V3 implementation snapshot (2026-12-12):** References below to the V3 application repository/branches are historical provenance. Do not infer V4 runtime activation or production readiness from them. Current V4 activation gates are listed in [Phase Status](phase-status-and-acceptance.md).
+
+# Phase 4 Keeper Safety — Implementation Checkpoint
 
 **Date:** 2026-12-10
 **Status:** Keeper contract extension implemented on an isolated feature branch; backend orchestration remains design-only.

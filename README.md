@@ -157,6 +157,7 @@ Gold, Silver, Brent and WTI research is a separate, gated expansion track—not 
 - [Security and incident response](docs/security-and-incident-response.md)
 - [Phase status and acceptance gates](docs/phase-status-and-acceptance.md)
 - [Backend setup](backend/README.md)
+- [Public product documentation repository](https://github.com/Saleemahhh1/Apm-document)
 
 ## Live project references
 

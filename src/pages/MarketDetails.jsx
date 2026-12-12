@@ -15,7 +15,7 @@ export default function MarketDetails({ account: connectedAccount }) {
   const navigate = useNavigate();
   const [market, setMarket] = useState(null);
   const [status, setStatus] = useState("");
-  const [creator, setCreator] = useState("");
+  const [factoryOwner, setFactoryOwner] = useState("");
   const [openStake, setOpenStake] = useState(false);
   const [selectedOutcome, setSelectedOutcome] = useState(null);
   const [refresh, setRefresh] = useState(0);
@@ -33,7 +33,7 @@ export default function MarketDetails({ account: connectedAccount }) {
     setError("");
     setMarket(null);
     setStatus("");
-    setCreator("");
+    setFactoryOwner("");
     setV2Positions([]);
     setPositionsError("");
     setPositionsLoading(false);
@@ -48,7 +48,7 @@ export default function MarketDetails({ account: connectedAccount }) {
         if (!active) return;
         setMarket(details);
         setStatus(currentStatus);
-        setCreator(factoryOwner);
+        setFactoryOwner(factoryOwner);
         setMarketLoading(false);
 
         if (details.version === 2 && connectedAccount) {
@@ -125,10 +125,11 @@ export default function MarketDetails({ account: connectedAccount }) {
   const account = connectedAccount || "";
   const isOpen = status === "Open" && !market.tradingPaused;
   const accountKey = account.toLowerCase();
-  const isAuthorizedResolver = Boolean(accountKey && (
-    (market.creator && accountKey === market.creator.toLowerCase()) ||
-    (creator && accountKey === creator.toLowerCase())
-  ));
+  // Resolve controls are visible only to the on-chain Factory Owner.
+  // A market creator address never grants resolution authority.
+  const isAuthorizedResolver = Boolean(
+    accountKey && factoryOwner && accountKey === factoryOwner.toLowerCase()
+  );
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto text-white">

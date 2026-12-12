@@ -1,4 +1,6 @@
-> **Historical V3 verification record (2026-12-12):** The application repository and branch named below are V3. This is evidence of that earlier branch's code-level verification only. It is not proof that the V4 repository contains or runs the same worker, outbox, signer, integration or deployment. V4 status is tracked in [Phase Status](phase-status-and-acceptance.md).\n\n# Phase 4 — Keeper Foundation Verification
+> **Historical V3 verification record (2026-12-12):** The application repository and branch named below are V3. This is evidence of that earlier branch's code-level verification only. It is not proof that the V4 repository contains or runs the same worker, outbox, signer, integration or deployment. V4 status is tracked in [Phase Status](phase-status-and-acceptance.md).
+
+# Phase 4 — Keeper Foundation Verification
 
 Verification snapshot: 2026-12-10
 

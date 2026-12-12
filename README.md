@@ -2,70 +2,80 @@
 
 **Turning Local Insights into Global Intelligence**
 
-APM-Agro is a decentralized agriculture prediction-market frontend built with React, Vite, ethers.js and the BNB Smart Chain testnet. It retains the original dark, green and gold visual identity and the existing public brand assets.
+APM-Agro is an agriculture-focused prediction-market platform. It combines wallet-based participation, on-chain market records, agricultural commodity intelligence and an AI research assistant designed to support—not replace—human decision-making.
 
-## Current application capabilities
+This repository is the **APM V4 application repository**. Its documentation describes the V4 product and its own implementation state. Older V3 audit records are retained only as historical evidence and must not be read as proof that a V3 feature, branch, deployment or test is present in V4.
 
-- Wallet connection through injected EVM wallets such as MetaMask and Binance Wallet.
-- BNB Testnet chain-ID validation before contract interactions.
-- On-chain market discovery through the deployed MarketFactory.
-- Market creation using the current MarketFactory ABI.
-- YES/NO staking using the PredictionMarket contract and ERC-20 allowance flow.
-- Market-owner resolution through the MarketFactory.
-- Winner-claim interaction with the PredictionMarket contract.
-- Read helpers for APM token balances, vesting positions and liquidity-lock records.
-- Manual refresh of on-chain market data.
+## Product principles
 
-AI is not permitted to settle markets automatically. Any AI or oracle workflow should produce evidence or a proposed result for an authorized resolver; settlement must remain an explicit, permission-checked on-chain action.
+- Agriculture is the core product domain. Agricultural market information must be grounded in attributable sources such as FAO GIEWS / FPMA and appropriately validated FX conversion.
+- BNB pricing is a separate platform/token utility feed; it is not an agricultural commodity-price source.
+- Market creation, staking, resolution and claims are distinct lifecycle actions governed by the deployed contract version.
+- AI researches, compares evidence and recommends. It cannot approve or execute a market resolution, move user funds, claim for users, or exercise owner permissions.
+- The Factory Owner is the sole platform authority for final market resolution under the current documented governance policy. A market creator does not gain resolution authority merely by creating a market.
+- Participants may claim only after a valid on-chain resolution and only according to the deployed contract's claim rules.
+- Existing production contracts are immutable unless an explicitly upgradeable architecture is proven. Changing source code or an ABI does not change an already deployed contract.
 
-## Technology
+## Current V4 application capabilities
 
-- React 18
-- Vite 5
-- Tailwind CSS 3
-- ethers.js 6
-- React Router 6
-- Framer Motion
-- react-globe.gl
+The current application documentation and codebase cover:
+
+- React/Vite frontend and responsive APM user experience.
+- EVM wallet connection and BNB Testnet network validation.
+- Market discovery, creation, YES/NO participation, resolution controls and claims through contract integrations.
+- Email registration, verification, sign-in, session lookup, sign-out and password recovery through the backend.
+- MongoDB-backed account/session data.
+- Agricultural commodity-price intelligence using FAO GIEWS / FPMA source data and FX provenance.
+- A separate BNB/USD quote endpoint. APM market price must remain unavailable unless an independently verifiable listing/source exists.
+- AI Assistant research boundaries and futures-related Phase 4 research/guardrails documented separately.
+
+A listed capability is not automatically proof of live production readiness. See [Phase status and acceptance gates](docs/phase-status-and-acceptance.md).
 
 ## Repository layout
 
 ```text
-public/                 Brand icons and favicons
-src/components/         Existing UI components
-src/pages/              Landing, dashboard and market details
-src/contract/           Five current contract ABI JSON files
+public/                 Brand assets
+src/components/         Reusable UI components
+src/pages/              Application pages
+src/contract/           Contract ABI JSON and ABI provenance notes
 src/utils/              Wallet, contract and formatting helpers
-.env.example            Public contract-address configuration template
+backend/                Express API, authentication and services
+docs/                   Product, governance, security and phase documentation
+.env.example            Public frontend configuration template
 ```
+
+## Technology
+
+- React 18, Vite 5, Tailwind CSS 3
+- ethers.js 6 and React Router 6
+- Node.js / Express backend
+- MongoDB
+- Resend email delivery
+- BNB Smart Chain Testnet configuration
 
 ## Local development
 
-1. Install Node.js (18 or newer recommended).
-2. Install packages:
-
+1. Use Node.js 20 or newer for the backend; use the versions declared by the repository for reproducible builds.
+2. Install frontend dependencies from the repository root:
    ```bash
    npm install
    ```
-
-3. Copy `.env.example` to `.env` and fill in the deployed BNB Testnet addresses.
-4. Start the Vite server:
-
+3. Copy `.env.example` to `.env` and set only public frontend configuration values.
+4. Start the frontend:
    ```bash
    npm run dev
    ```
-
-5. Create a production build:
-
+5. Build:
    ```bash
    npm run build
    ```
+6. For backend setup and API routes, follow [backend/README.md](backend/README.md).
 
-## Required Vercel environment variables
+## BNB Testnet frontend configuration
 
-Set these exact public BNB Testnet addresses in Vercel Project Settings → Environment Variables, then redeploy:
+The following values are the addresses currently documented in the V4 frontend configuration. They are configuration references, **not a substitute for a fresh chain, bytecode, ABI, ownership and deployment verification before any live use**.
 
-| Variable | Value |
+| Variable | Documented value |
 | --- | --- |
 | `VITE_CHAIN_ID` | `97` |
 | `VITE_NETWORK` | `BNB Testnet` |
@@ -75,52 +85,52 @@ Set these exact public BNB Testnet addresses in Vercel Project Settings → Envi
 | `VITE_LIQUIDITY_LOCKER_ADDRESS` | `0xDa18616c8c54b7Af6D7A9D5d45D8bcC91C381Cfd` |
 | `VITE_VESTING_MANAGER_ADDRESS` | `0xA6D3a37d5291eD907409fc3319855B28c2D3a702` |
 
-The frontend currently discovers individual prediction-market addresses from MarketFactory. The PredictionMarket address variable is retained for explicit configuration and future use.
+The frontend discovers individual market addresses from the configured factory. Do not assume that a source-level permission fix has modified a previously deployed factory. The deployed factory's actual bytecode and resolver permissions must be verified independently. See [Contract and deployment register](docs/contract-deployment-register.md).
 
-The backend quote endpoint currently fetches BNB/USD from CoinMarketCap. APM is returned as `null` until the token has an independently verifiable public market listing or another approved price source; do not display a fabricated APM market price.
+## Frontend environment-variable safety
 
-**Important:** Every variable prefixed with `VITE_` is bundled into browser-visible frontend code. Only public contract addresses and non-sensitive public configuration belong here. Never put private keys, seed phrases, API secrets, database service-role keys or passwords in VITE variables.
+Every variable prefixed with `VITE_` is exposed in browser-delivered code. Only public addresses and non-sensitive public configuration belong there. Never place private keys, seed phrases, API keys, database credentials, JWT secrets, SMTP/Resend secrets or service-role credentials in a `VITE_` variable.
 
-## Contract integration notes
+## Contract integration and authority
 
-The checked-in ABIs are treated as the source of truth for function names and arguments:
+The checked-in ABI files describe the frontend's expected contract interfaces; they do not prove that an address is running that ABI. The V2 ABI provenance is recorded in [V2 ABI provenance](src/contract/V2_ABI_PROVENANCE.md).
 
-- MarketFactory: `getAllMarkets`, `createMarket(question, deadline, feeBps)`, `defaultFeeBps`, and `resolveMarket(market, winningChoice)`.
-- PredictionMarket: `question`, `getMarketStatus`, pool getters, `placeBet(choice, amount)`, and `claim()`.
-- APMToken: ERC-20 `balanceOf`, `allowance`, `approve`, `decimals` and `symbol`.
-- LiquidityLocker: `getLock`, `locksCount`, `lock` and `withdraw`.
-- VestingManager: `vestings`, `calculatableVest`, `releaseTokens` and allocation getters.
+Current documented governance:
+- Only the Factory Owner may finalize a market result under the owner-only source-level policy.
+- Market creators and participants cannot resolve.
+- AI provides research and a recommendation only.
+- A Keeper, where separately deployed and authorized, is pause-only; it cannot resume, resolve, claim, or transfer funds.
+- Claims and refunds are determined by the exact deployed contract. Do not promise a general provider-outage refund unless a deployed contract explicitly implements it.
 
-The market factory ABI stores a question and deadline; it does not expose a description field. The dashboard therefore does not pretend that the optional description input is saved on-chain.
+**Deployment caveat:** the V1 Factory source owner-only correction was merged into the Solidity repository, and the V4 Resolve Panel was updated to show controls only to the Factory Owner. Neither source change retroactively changes an already deployed V1 Factory. The V4 application must not represent a source fix as an on-chain migration. A separately reviewed and deployed Factory may be required.
 
 ## Authentication
 
-The repository includes a server-backed email authentication API in `backend/`:
+The backend provides server-backed email account workflows:
 
-- Registration with name, email, phone number, country, state and optional postal code.
-- Email verification through a single-use, expiring link sent by Resend.
-- Email/password sign-in with an HTTP-only session cookie.
-- Current-session lookup and sign-out.
-- Password-reset links with single-use, expiring tokens.
+- Registration with profile fields and password.
+- Single-use, expiring email verification links.
+- Email/password login with an HTTP-only session cookie.
+- Current-session lookup and logout.
+- Single-use, expiring password-reset links.
 - Resend-verification and password-reset request endpoints with generic responses.
-- Per-action and shared authentication rate limits.
-- Production startup checks for required environment variables and HTTPS public origins.
+- Authentication rate limits and production-origin checks.
 - MongoDB-backed user records; passwords and one-time tokens are stored as hashes.
 
-Wallet connection remains an independent sign-in method. Email authentication requires the backend to be deployed and its environment variables configured. CI checks JavaScript syntax and the frontend production build; these checks do not replace live end-to-end testing of email delivery, cookies, MongoDB, or wallet flows.
+Wallet connection is independent from email authentication. Email authentication requires a deployed backend and correctly configured environment variables. CI syntax/tests/builds do not replace live email-delivery, cookie, database, wallet or browser end-to-end checks.
 
-## Deployment
+## Deployment overview
 
-### Frontend (Vercel)
+### Frontend — Vercel
 
-- Set the public variables documented above.
-- Set `VITE_API_BASE_URL` to the deployed backend origin (for example, your Render service URL; no trailing slash).
+- Configure the public BNB Testnet values above.
+- Set `VITE_API_BASE_URL` to the deployed backend origin, without a trailing slash.
 - Redeploy after changing frontend environment variables.
-- Never place backend secrets in a `VITE_` variable.
+- Never put backend secrets in frontend variables.
 
-### Backend (Render)
+### Backend — Render
 
-Create a **Web Service** from this repository with:
+The backend service is configured from the `backend` directory. Typical service settings:
 
 | Setting | Value |
 | --- | --- |
@@ -128,37 +138,33 @@ Create a **Web Service** from this repository with:
 | Runtime | Node |
 | Build Command | `npm install` |
 | Start Command | `npm start` |
-| Health Check Path | `/api/health` |
+| Health Check | `/api/health` |
 
-Configure these backend environment variables in Render (use secret fields for credentials):
+Production configuration includes MongoDB, session/JWT security, exact allowed frontend origin, public API origin, Resend credentials and the server-side CoinMarketCap key for BNB/USD. Use Render secret fields for credentials. See [Production environment and secrets](docs/production-environment-and-secrets.md).
 
-- `NODE_ENV=production`
-- `MONGODB_URI` — MongoDB Atlas connection string
-- `JWT_SECRET` — long, random secret of at least 32 characters
-- `CLIENT_URL` — exact HTTPS Vercel frontend origin (or comma-separated allowed origins)
-- `API_PUBLIC_URL` — exact HTTPS Render backend origin
-- `RESEND_API_KEY` — Resend API key
-- `EMAIL_FROM` — sender using a domain verified with Resend
-- `CMC_API_KEY` — CoinMarketCap API key used server-side for the BNB/USD quote endpoint
-- `COOKIE_NAME=apm_session` (optional)
+## Phase 4 futures boundary
 
-Do not commit real credentials. Rotate any database password that has previously been shared in chat or another public location. Set `VITE_API_BASE_URL` in Vercel to the same backend origin, then redeploy the frontend.
+Gold, Silver, Brent and WTI research is a separate, gated expansion track—not evidence that APM has enabled general non-agricultural markets. The current futures catalog must remain read-only, unavailable and non-tradable until provider rights, authenticated official calendars, exact contract mapping, expiry risk, settlement finality, refund policy, operational controls and explicit activation approval are complete. See the Phase 4 documents under [docs](docs/README.md).
 
-### Verification before launch
+## Documentation map
 
-- Confirm `/api/health` reports database connected.
-- Register a test account and open the email verification link.
-- Test sign-in, page refresh/session persistence, sign-out, and password reset.
-- Test market creation, token approval, staking, authorized resolution and claiming with test wallets.
-- Test the deployed Vercel URL on mobile and desktop.
-- Do not enable AI-driven autonomous settlement.
+- [Documentation index](docs/README.md)
+- [Product governance](docs/product-governance.md)
+- [AI Assistant policy](docs/ai-assistant-policy.md)
+- [Market lifecycle and user funds](docs/market-lifecycle-and-user-funds.md)
+- [Contract and deployment register](docs/contract-deployment-register.md)
+- [Production environment and secrets](docs/production-environment-and-secrets.md)
+- [Security and incident response](docs/security-and-incident-response.md)
+- [Phase status and acceptance gates](docs/phase-status-and-acceptance.md)
+- [Backend setup](backend/README.md)
 
-CI checks JavaScript syntax and builds the frontend. They do not constitute a live integration test; complete the checks above against the deployed services before public launch.
+## Live project references
 
-## Live project
+- V4 frontend: https://apm-agro-prediction.vercel.app
+- V4 source: https://github.com/Saleemahhh1/apm-agro-prediction-v4
+- V4 API: https://apm-agro-api-bvln.onrender.com
 
-- Frontend: https://apm-agro-prediction-v3-izw6k6vio.vercel.app/
-- Source: https://github.com/Saleemahhh1/apm-agro-prediction-v3
+These links identify the currently documented V4 services; they do not by themselves prove service health or deployment freshness.
 
-
-_Last master-upgrade CI workflow configuration refreshed._
+---
+Documentation scope: V4 product and repository. Historical V3 references are retained only where explicitly labelled as provenance.

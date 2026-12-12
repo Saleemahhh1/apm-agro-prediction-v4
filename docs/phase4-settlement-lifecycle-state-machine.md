@@ -1,4 +1,4 @@
-# Phase 4 — Settlement Lifecycle State-Machine Design
+> **Governance supersession notice (2026-12-12):** Any historical statement below that a market creator may resolve is superseded by the current APM policy: only the Factory Owner may finalize a market. The V1 Solidity source and V4 Resolve Panel corrections are merged, but deployed immutable Factory behavior must be verified independently. The rest of this document remains a design artifact, not runtime authorization.\n\n# Phase 4 — Settlement Lifecycle State-Machine Design
 
 **Design snapshot:** 2026-12-10  
 **Repository:** `Saleemahhh1/apm-agro-prediction-v3`  

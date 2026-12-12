@@ -1,4 +1,6 @@
-> **Historical V3 design snapshot — supersession notice (2026-12-12):** This report was written against V3-era source and deployment assumptions. It is retained for research provenance, not as current V4 deployment truth. The current APM policy requires Factory-Owner-only resolution. The V1 Solidity source correction and V4 Resolve Panel correction have been merged, but neither changes an already deployed immutable Factory. Verify the exact deployed bytecode before relying on this rule.\n\n# Phase 4 — Generic Contract Reuse Assessment
+> **Historical V3 design snapshot — supersession notice (2026-12-12):** This report was written against V3-era source and deployment assumptions. It is retained for research provenance, not as current V4 deployment truth. The current APM policy requires Factory-Owner-only resolution. The V1 Solidity source correction and V4 Resolve Panel correction have been merged, but neither changes an already deployed immutable Factory. Verify the exact deployed bytecode before relying on this rule.
+
+# Phase 4 — Generic Contract Reuse Assessment
 
 Date: 2026-12-10  
 Historical source repository inspected at the time: `Saleemahhh1/apm-agro-prediction-v3`  
@@ -147,6 +149,6 @@ These remain hard blockers:
 
 **Architecture recommendation: keep the existing generic contract as the core; do not rebuild the whole smart-contract system. Build a narrow backend registry and compatibility layer first.**
 
-This recommendation supports a restricted futures pilot only if the owner accepts the generic contract's limitations: off-chain futures identity, immutable deadline as the sole cutoff on `main`, deployed resolver authority must be verified as Factory-Owner-only, and no general outage refund. If any of those limitations are unacceptable, stop before activation and consider only the smallest targeted contract extension needed to enforce the missing invariant.
+This historical recommendation supports a restricted futures pilot only if the selected deployed contract satisfies current governance and the owner accepts the remaining limitations: off-chain futures identity, immutable deadline as the sole cutoff on the generic main contract, no general outage refund, and all required data/operational gates. The configured deployment's resolver must be verified as Factory-Owner-only before use. If any of those limitations are unacceptable, stop before activation and consider only the smallest targeted contract extension needed to enforce the missing invariant.
 
 **Current status: DESIGN RECOMMENDED — NO LIVE IMPLEMENTATION OR ACTIVATION.** The catalog remains read-only/unavailable/non-tradable. No main branch, deployed contract, production data, FAO/FPMA path, BNB/APM path, wallet, claims or refunds are modified.

@@ -1,7 +1,7 @@
-# Phase 4 — Generic Contract Reuse Assessment
+> **Historical V3 design snapshot — supersession notice (2026-12-12):** This report was written against V3-era source and deployment assumptions. It is retained for research provenance, not as current V4 deployment truth. The current APM policy requires Factory-Owner-only resolution. The V1 Solidity source correction and V4 Resolve Panel correction have been merged, but neither changes an already deployed immutable Factory. Verify the exact deployed bytecode before relying on this rule.\n\n# Phase 4 — Generic Contract Reuse Assessment
 
 Date: 2026-12-10  
-Repository: `Saleemahhh1/apm-agro-prediction-v3`  
+Historical source repository inspected at the time: `Saleemahhh1/apm-agro-prediction-v3`  
 Target branch: `feature/phase4-backend-keeper-orchestrator`  
 Related Solidity repository: `Saleemahhh1/Apm-hardhat-contract`
 
@@ -22,7 +22,7 @@ Inspected both `main` and `feature/phase4-keeper-safety` in the Solidity reposit
 - `MarketFactory.createMarket(question, deadline, feeBps)` deploys a generic binary market.
 - `PredictionMarket` stores an immutable `deadline`, token, factory, treasury and fee.
 - `placeBet` accepts YES/NO positions only before the immutable deadline (and, on the Keeper branch, while not paused).
-- `resolveMarket` is available to the market creator or Factory Owner in the inspected source.
+- At the historical V3 source snapshot, `resolveMarket` was available to the market creator or Factory Owner. This resolver finding is superseded for the V1 source by the owner-only correction merged to the Solidity repository main (merge `db3e243cf7a4a4f1c9bee03becd1274b8d8debf2`). The actual deployed Factory still requires bytecode and owner verification.
 - `claim` pays winners under the existing pool/fee accounting.
 - Existing `refundMode` is set when the selected winning side has no winning participants. It is not a general provider-outage or cancellation refund.
 - The contract does not store exact futures contract ID/month, exchange trade date, settlement field, currency/unit, source evidence digest or policy version.
@@ -51,7 +51,7 @@ Inspected both `main` and `feature/phase4-keeper-safety` in the Solidity reposit
 | Exact futures contract identity enforced on-chain | Not supported; needs trusted off-chain registry | Can add a metadata digest/identifier, but needs new factory/market deployment |
 | Exact contract identity audited off-chain | Can be supported by append-only registry keyed to chain + factory + market address | Can be supported and anchored to an on-chain digest |
 | Routine resolution | Supported | Supported |
-| Creator cannot resolve a futures market | Not inherently guaranteed; control who creates/registers futures markets and verify resolver identity | Can be enforced with a futures-specific authorization rule |
+| Creator cannot resolve a futures market | Enforced only if the selected deployed Factory bytecode has the owner-only resolver rule; verify the exact deployment | A versioned new Factory can enforce the rule if reviewed and deployed |
 | Emergency pause before deadline | Not supported on Solidity `main`; deadline is the only hard stop | Keeper pause branch supports it after new deployment |
 | General provider-outage refund | Not supported | Requires carefully designed refund/cancel accounting and new deployment |
 | Existing deployed markets preserved | Yes; no contract change | Yes, if new factory is deployed alongside old one; never overwrite old addresses |
@@ -77,12 +77,12 @@ A generic `main` deployment has no emergency pause. If a critical provider/calen
 
 ### 3.3 Restrict who can create/register futures markets
 
-Because the existing factory permits a market creator to resolve, futures market creation must be a controlled owner-operated workflow:
+At the historical audit snapshot the factory permitted creator resolution. The later V1 source correction removes that permission in source, but deployment behavior must be independently verified. Until the selected deployment is proven owner-only, futures market creation must remain blocked or be subject to a separately approved safe architecture:
 - Only the designated APM-controlled creator wallet may create futures markets.
 - The backend must verify the on-chain market creator and factory address before registering it as an APM futures market.
 - Do not treat arbitrary markets created by public users as APM futures markets.
 - Before resolution, independently verify the on-chain resolver against the approved APM authority policy.
-- This is an operational control, not a Solidity guarantee that the creator can never resolve. If strict Factory-Owner-only resolution must be enforced against every direct call, a contract change is required.
+- A controlled creator wallet is only an additional operational restriction; it is not a substitute for contract-enforced Factory-Owner-only resolution. Do not activate if deployed bytecode permits creator resolution.
 
 ### 3.4 Bind futures identity in an append-only off-chain registry
 
@@ -103,7 +103,7 @@ Enforce append-only transitions: never overwrite a contract month or target date
 
 Only accept the exact official daily settlement for the frozen contract and target trade date. Require documented finality/correction semantics, exact currency/unit, no unresolved conflict and human reviewer approval. AI and Keeper do not select outcomes.
 
-The current generic contract's resolver remains the market creator or Factory Owner. Use a controlled creator wallet and enforce an independent pre-resolution authorization check. If that cannot meet the owner's authority policy, stop and design a narrow contract extension.
+The historical resolver observation was superseded by the V1 owner-only source correction. Do not assume the configured deployment has this correction: inspect its bytecode and direct-call authorization before use. If the deployed Factory cannot satisfy owner-only resolution, stop and select a separately reviewed new Factory; a backend or frontend check is insufficient.
 
 ### 3.6 Do not promise provider-outage refunds under the current contract
 
@@ -147,6 +147,6 @@ These remain hard blockers:
 
 **Architecture recommendation: keep the existing generic contract as the core; do not rebuild the whole smart-contract system. Build a narrow backend registry and compatibility layer first.**
 
-This recommendation supports a restricted futures pilot only if the owner accepts the generic contract's limitations: off-chain futures identity, immutable deadline as the sole cutoff on `main`, creator-or-Factory-Owner resolver authority, and no general outage refund. If any of those limitations are unacceptable, stop before activation and consider only the smallest targeted contract extension needed to enforce the missing invariant.
+This recommendation supports a restricted futures pilot only if the owner accepts the generic contract's limitations: off-chain futures identity, immutable deadline as the sole cutoff on `main`, deployed resolver authority must be verified as Factory-Owner-only, and no general outage refund. If any of those limitations are unacceptable, stop before activation and consider only the smallest targeted contract extension needed to enforce the missing invariant.
 
 **Current status: DESIGN RECOMMENDED — NO LIVE IMPLEMENTATION OR ACTIVATION.** The catalog remains read-only/unavailable/non-tradable. No main branch, deployed contract, production data, FAO/FPMA path, BNB/APM path, wallet, claims or refunds are modified.

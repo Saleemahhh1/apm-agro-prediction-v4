@@ -161,7 +161,7 @@ Gold, Silver, Brent and WTI research is a separate, gated expansion track—not 
 
 ## Live project references
 
-- V4 frontend: https://apm-agro-prediction.vercel.app
+- V4 frontend: https://apm-agro-prediction-v4.vercel.app/
 - V4 source: https://apm-agro-prediction-v4.vercel.app/
 - V4 API: https://apm-agro-api-v4-fu33.onrender.com
 

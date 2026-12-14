@@ -89,3 +89,14 @@ The intended workflow is AI research → recommendation → Factory Owner review
 - **Production-ready:** all required security, legal, operational, integration and owner gates are closed.
 
 Do not collapse these statuses into a single word such as “complete”.
+
+
+## 8. Phase 4 licensing decision update — Barchart / CME (2026-12-14)
+
+The APM owner supplied a written response from Barchart stating that Barchart does not believe it can support APM's proposed use case because CME has not been allowing its data to be used to create competing products, especially predictions. Barchart recommended that APM contact CME directly.
+
+Evidence limitation: this is Barchart's statement, not a direct written decision from CME. The scope of CME's restrictions and any possible permitted/licensable use must be clarified directly with CME and recorded in writing. See [Phase 4 Barchart/CME licensing decision](phase4-barchart-cme-licensing-decision.md).
+
+**Updated gate:** Barchart/CME data for the proposed APM prediction-market use case is on hold and must not be configured, queried, displayed, used in AI context, used for eligibility, or used for settlement until the relevant rights are explicitly confirmed in writing. A paid subscription, trial key, API entitlement, or successful API response does not itself grant those rights.
+
+The Phase 4 futures catalog remains read-only, unavailable and non-tradable. This licensing hold does not change the separate FAO GIEWS / FPMA agricultural-price intelligence path or prove that every Phase 4 engineering foundation is invalid. Any alternative provider requires its own independent rights and technical verification. No provider activation, market activation, merge or deployment is authorized by this documentation update.

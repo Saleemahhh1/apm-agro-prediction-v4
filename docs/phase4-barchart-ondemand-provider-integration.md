@@ -56,3 +56,12 @@ Do not place the API key in Vercel frontend variables, source code, commits, log
 ## Activation rule
 
 The adapter is a tested code foundation only. Keep all futures predictions and staking unavailable until licensing, API entitlement, exact contract mappings, official calendar authenticity/completeness, settlement/finality, immutable registry and operational controls are independently verified. Never substitute a delayed quote, last trade, spot price, generic close, another contract month or an estimate for official settlement.
+
+
+## Licensing decision update — Barchart response (2026-12-14)
+
+Barchart has replied to APM that it does not believe it can support the proposed use case, stating that CME has not been allowing its data to be used to create competing products, especially predictions, and recommending that APM engage CME directly.
+
+This is vendor correspondence relayed by the APM owner. It is not a direct CME decision or a substitute for CME's written licensing interpretation. The full record and required questions are in [Phase 4 Barchart/CME licensing decision](phase4-barchart-cme-licensing-decision.md).
+
+**Operational decision:** Do not configure or call this Barchart adapter for the proposed CME-linked APM prediction-market use case. Keep the futures catalog unavailable and non-tradable. Direct written clarification from CME and confirmation of compatible Barchart rights are required before reconsideration. A technical API entitlement or successful response is not sufficient.

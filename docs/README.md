@@ -19,6 +19,7 @@ The following documents describe a restricted futures expansion track. They do n
 - `phase4-futures-integration-boundary.md`
 - `phase4-progression-audit-final.md`
 - `phase4-barchart-ondemand-provider-integration.md`
+- [Barchart/CME licensing decision](phase4-barchart-cme-licensing-decision.md) — records Barchart's response, the direct-CME clarification requirement, and the no-activation gate.
 - `phase4-provider-adapter-contract.md`
 - `phase4-official-calendar-source-research.md`
 - `phase4-official-exchange-calendar-research.md`

@@ -40,6 +40,7 @@ test("AI status remains unavailable until a provider is configured", async () =>
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
       available: false,
+      provider: null,
       reason: "provider_not_configured"
     });
   });

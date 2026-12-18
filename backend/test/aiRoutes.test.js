@@ -35,7 +35,7 @@ test("AI routes require the real session middleware by default", async () => {
 });
 
 test("AI status remains unavailable until a provider is configured", async () => {
-  await withServer(createAiRouter({ authMiddleware: authenticated }), async baseUrl => {
+  await withServer(createAiRouter({ authMiddleware: authenticated, provider: null }), async baseUrl => {
     const response = await fetch(`${baseUrl}/api/ai/status`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {

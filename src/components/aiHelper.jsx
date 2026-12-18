@@ -61,7 +61,7 @@ export default function AIHelper() {
       {answer && <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4"><h3 className="text-xs font-bold text-white">Assistant response</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/75">{answer}</p></div>}
 
       <p className="mt-4 border-t border-white/5 pt-3 text-[10px] leading-5 text-white/35">
-        Data-backed AI responses will be enabled only after the provider, approved data sources, privacy controls and usage limits pass review.
+        Verified APM commodity observations are used when available. If verified data is missing, the assistant must say so rather than invent a price. AI responses are informational and never settle markets or execute transactions.
       </p>
     </section>
   );

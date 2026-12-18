@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:openai:live": "node scripts/openai-smoke-test.js"
   },
   "engines": {
     "node": ">=20.19.0"

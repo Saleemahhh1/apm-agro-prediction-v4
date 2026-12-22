@@ -79,6 +79,7 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   const beans = result.commodities.find(item => item.id === "beans");
   assert.equal(new URL(requestedUrl).searchParams.get("ISO3"), "NGA");
   assert.equal(new URL(requestedUrl).searchParams.get("limit"), "1000");
+  assert.equal(new URL(requestedUrl).searchParams.get("fields").includes("c_potatoes_fao"), false);
   assert.equal(rice.records.length, 1);
   assert.equal(rice.records[0].market, "Kano Central Market");
   assert.equal(rice.records[0].price, 5400);

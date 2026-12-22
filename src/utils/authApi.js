@@ -45,6 +45,8 @@ export const authApi = {
   walletUnlink: payload => request("/api/auth/wallet-link", { method: "DELETE", body: JSON.stringify(payload) }),
   regionalCommodityPrices: ({ refresh = false } = {}) => request(`/api/commodities/regional${refresh ? "?refresh=1" : ""}`),
   globalCommodityPrices: ({ refresh = false } = {}) => request(`/api/commodities/global${refresh ? "?refresh=1" : ""}`),
+  worldBankPinkSheetPrices: ({ refresh = false } = {}) => request(`/api/world-bank/commodities/pink-sheet${refresh ? "?refresh=1" : ""}`),
+  worldBankFoodPriceEstimates: ({ refresh = false } = {}) => request(`/api/world-bank/commodities/food-prices${refresh ? "?refresh=1" : ""}`),
   futuresCatalog: () => request("/api/futures/catalog"),
   askAi: question => request("/api/ai/chat", { method: "POST", body: JSON.stringify({ question }), timeoutMs: 35000 }),
   getWatchlist: () => request("/api/auth/watchlist"),

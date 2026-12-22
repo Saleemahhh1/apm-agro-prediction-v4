@@ -9,7 +9,7 @@ const LOOKBACK_MONTHS = 6;
 const COMMODITY_TICKERS = [
   { id: "rice", label: "Rice", tickers: [{ id: "rice", label: "Rice" }, { id: "rice_fao", label: "Rice (FAO series)" }] },
   { id: "maize", label: "Maize", tickers: [{ id: "maize_fao", label: "Maize" }] },
-  { id: "beans", label: "Beans", tickers: [{ id: "beans", label: "Beans" }, { id: "pulses", label: "Pulses" }] },
+  { id: "beans", label: "Beans", tickers: [{ id: "beans", label: "Beans" }] },
   { id: "potato", label: "Potatoes", tickers: [{ id: "potatoes_fao", label: "Potatoes" }] }
 ];
 

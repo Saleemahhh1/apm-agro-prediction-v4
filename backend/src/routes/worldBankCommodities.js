@@ -8,6 +8,19 @@ const router = Router();
 const cache = new Map();
 const PINK_SHEET_CACHE_TTL_MS = 60 * 60 * 1000;
 const FOOD_PRICE_CACHE_TTL_MS = 30 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 100;
+
+function storeCache(key, value, ttlMs) {
+  const now = Date.now();
+  for (const [cacheKey, entry] of cache) {
+    if (entry.expiresAt <= now) cache.delete(cacheKey);
+  }
+  if (!cache.has(key) && cache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, { value, expiresAt: now + ttlMs });
+}
 
 router.get("/pink-sheet", async (req, res) => {
   const key = "world-bank-pink-sheet-monthly";
@@ -18,7 +31,7 @@ router.get("/pink-sheet", async (req, res) => {
   }
   try {
     const data = await getWorldBankPinkSheetPrices();
-    cache.set(key, { value: data, expiresAt: Date.now() + PINK_SHEET_CACHE_TTL_MS });
+    storeCache(key, data, PINK_SHEET_CACHE_TTL_MS);
     return res.json({ ...data, cached: false });
   } catch (error) {
     console.error("World Bank Pink Sheet provider error:", {
@@ -47,7 +60,7 @@ router.get("/food-prices", requireAuth, async (req, res) => {
   }
   try {
     const data = await getWorldBankFoodPriceEstimates({ country, state });
-    cache.set(key, { value: data, expiresAt: Date.now() + FOOD_PRICE_CACHE_TTL_MS });
+    storeCache(key, data, FOOD_PRICE_CACHE_TTL_MS);
     const converted = await convertRegionalPricesToCurrency(data, currencyCode);
     return res.json({ ...converted, cached: false });
   } catch (error) {

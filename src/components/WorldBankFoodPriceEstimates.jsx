@@ -116,7 +116,8 @@ export default function WorldBankFoodPriceEstimates({ profile }) {
             <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="text-apmGreen hover:underline">View World Bank dataset ↗</a>
             <span>Latest observation: {data.updatedAt || "Not available"} · {data.stale ? "Stale cache" : data.cached ? "Cached" : "Retrieved now"}</span>
           </div>
-          <p className="mt-2 text-[10px] leading-4 text-white/35">These are modelled monthly estimates built from public price information, including direct measurements and machine-learning estimates for missing values. Spatially interpolated records are labelled. They are not guaranteed live quotes and may overlap with FAO or WFP source observations. Source: World Bank Real Time Food Prices (RTFP), DOI 10.48529/2ZH0-JF55. Commercial reuse is subject to attribution and restricted-data/third-party limitations.</p>
+          <p className="mt-2 text-[10px] leading-4 text-white/35">These are modelled monthly estimates built from public price information, including direct measurements and machine-learning estimates for missing values. Spatially interpolated records are labelled. They are not guaranteed live quotes and may overlap with FAO or WFP source observations. {data.attribution} Commercial reuse is subject to attribution and restricted-data/third-party limitations.</p>
+          {data.fxProvider && <p className="mt-1 text-[10px] text-white/30">Currency conversion: {data.fxProvider}{data.fxDates?.length ? " · Rate dates: " + data.fxDates.join(", ") : ""}. Original source prices remain available when conversion is unavailable.</p>}
         </>
       )}
     </section>

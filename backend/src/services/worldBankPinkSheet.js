@@ -93,7 +93,7 @@ export async function parsePinkSheetWorkbook(buffer, { now = () => new Date() } 
     const observations = [];
     for (let rowNumber = firstDataRow; rowNumber <= sheet.rowCount; rowNumber += 1) {
       const row = sheet.getRow(rowNumber);
-      const date = parseMonth(cellText(row.getCell(1)) || row.getCell(1).value);
+      const date = parseMonth(row.getCell(1).value);
       const price = numericCell(row.getCell(columnInfo.column));
       if (!date || date > currentDate || price === null || price <= 0) continue;
       observations.push({ date, price });

@@ -83,7 +83,7 @@ export default function WorldBankPinkSheet() {
             <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="text-apmGold hover:underline">View official World Bank data ↗</a>
             <span>Latest observation: {data.updatedAt || "Not available"} · {data.stale ? "Stale cache" : data.cached ? "Cached" : "Retrieved now"}</span>
           </div>
-          <p className="mt-2 text-[10px] leading-4 text-white/35">Monthly global benchmarks, not local retail prices or live exchange quotes. Units are preserved exactly as published; compare only like-for-like units. Source: World Bank Commodity Price Data (The Pink Sheet), CC BY 4.0 subject to dataset terms and third-party restrictions. APM is not endorsed by the World Bank.</p>
+          <p className="mt-2 text-[10px] leading-4 text-white/35">Monthly global benchmarks, not local retail prices or live exchange quotes. Units are preserved exactly as published; compare only like-for-like units. {data.attribution} APM is not endorsed by the World Bank.</p>
         </>
       )}
     </section>

@@ -149,7 +149,8 @@ export async function getWorldBankFoodPriceEstimates({
     observations.sort((a, b) => b.date.localeCompare(a.date) || a.market.localeCompare(b.market));
     const latestByMarketAndTicker = new Map();
     for (const record of observations) {
-      const key = [record.geoId || record.market, record.ticker].join("|");
+      const locationKey = record.geoId || [record.state, record.administrativeArea2, record.market].join("::");
+      const key = [locationKey, record.ticker].join("|");
       if (!latestByMarketAndTicker.has(key)) latestByMarketAndTicker.set(key, record);
     }
     const latestRecords = [...latestByMarketAndTicker.values()]

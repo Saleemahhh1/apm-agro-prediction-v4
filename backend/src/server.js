@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.js";
 import marketRoutes from "./routes/market.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
 import commodityRoutes from "./routes/commodities.js";
+import worldBankCommodityRoutes from "./routes/worldBankCommodities.js";
 import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
@@ -80,6 +81,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/market", rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false }), marketRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), commodityRoutes);
+app.use("/api/world-bank/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), worldBankCommodityRoutes);
 app.use("/api/futures", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), futuresRoutes);
 app.use("/api/ai", createAiRateLimiter(), aiRoutes);
 

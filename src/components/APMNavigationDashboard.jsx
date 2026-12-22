@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { authApi } from "../utils/authApi";
 import RegionalCommodityPrices from "./RegionalCommodityPrices";
 import GlobalCommodityPrices from "./GlobalCommodityPrices";
+import WorldBankPinkSheet from "./WorldBankPinkSheet";
+import WorldBankFoodPriceEstimates from "./WorldBankFoodPriceEstimates";
 import FuturesMarkets from "./FuturesMarkets";
 import WalletSecurityCenter from "./WalletSecurityCenter";
 import AIHelper from "./aiHelper";
@@ -322,8 +324,8 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
 
   const renderFeature = () => {
     if (active === "profile") return <ProfilePanel profile={profile} account={account} onOpenLogout={() => setActive("logout")} />;
-    if (active === "regional") return <RegionalCommodityPrices profile={profile} />;
-    if (active === "global") return <GlobalCommodityPrices />;
+    if (active === "regional") return <><RegionalCommodityPrices profile={profile} /><WorldBankFoodPriceEstimates profile={profile} /></>;
+    if (active === "global") return <><GlobalCommodityPrices /><WorldBankPinkSheet /></>;
     if (active === "futures") return <FuturesMarkets />;
     if (active === "ai") return <AIHelper />;
     if (active === "watchlist") return <WatchlistPanel account={account} profile={profile} markets={markets} />;

@@ -128,7 +128,7 @@ test("World Bank RTFP adapter rejects upstream errors instead of fabricating pri
 });
 
 
-test("World Bank RTFP adapter retains the latest published market price even when it is older than six months", async () => {
+test("World Bank RTFP adapter retains the latest published market price within the six-year window", async () => {
   const historicalRows = [{
     ISO3: "NGA",
     country: "Nigeria",
@@ -147,7 +147,7 @@ test("World Bank RTFP adapter retains the latest published market price even whe
       const parsed = new URL(url);
       assert.equal(parsed.searchParams.get("ISO3"), "NGA");
       assert.equal(parsed.searchParams.has("price_date"), false);
-      assert.equal(["2025", "2026"].includes(parsed.searchParams.get("year")), true);
+      assert.equal(["2021", "2022", "2023", "2024", "2025", "2026"].includes(parsed.searchParams.get("year")), true);
       return { ok: true, json: async () => ({ found: 1, total: 1, data: historicalRows }) };
     },
     now: () => new Date("2026-12-23T00:00:00.000Z")

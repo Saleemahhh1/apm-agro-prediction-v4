@@ -89,6 +89,7 @@ jobs:
           APM_FUTURES_MONGO_REPLICA_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0
         run: node --test test/sessionRevocationMongo.integration.test.js
 
+  # Live-provider verification is intentionally scoped to this isolated fix branch.
   world-bank-live-smoke:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/world-bank-no-feed-date-filter'
     runs-on: ubuntu-latest

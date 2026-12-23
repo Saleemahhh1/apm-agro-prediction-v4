@@ -1,6 +1,6 @@
 import { COUNTRY_ISO3 } from "./commodityPrices.js";
 
-const DATA_API_BASE_URL = "https://microdata.worldbank.org/api/tables/data/fcv/";
+const DATA_API_URL = "https://microdata.worldbank.org/api/tables/data/fcv/wld_2021_rtfp_v02_m";
 const DATASET_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
 const PAGE_SIZE = 10000;
 const MAX_PAGES = 25;
@@ -66,8 +66,7 @@ async function fetchYearRows(iso3, year, fetchImpl) {
   let expectedTotal = null;
   let pages = 0;
   while (pages < MAX_PAGES) {
-    const datasetId = iso3.toLowerCase() + "_2021_rtfp_v02_m";
-    const url = new URL(datasetId, DATA_API_BASE_URL);
+    const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
     // The year column is stored as text in this Microdata table: exact matches work, numeric range filters do not.
     url.searchParams.set("year", String(year));
@@ -91,7 +90,7 @@ async function fetchYearRows(iso3, year, fetchImpl) {
 
 async function fetchRecentRows(iso3, currentDate, fetchImpl) {
   const currentYear = new Date(currentDate + "T00:00:00.000Z").getUTCFullYear();
-  const years = Array.from({ length: 6 }, (_, index) => currentYear - index);
+  const years = [currentYear, currentYear - 1];
   const yearResults = await Promise.all(years.map(year => fetchYearRows(iso3, year, fetchImpl)));
   return yearResults.flat();
 }

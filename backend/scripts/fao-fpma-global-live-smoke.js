@@ -56,7 +56,7 @@ function periodFor(series) {
 
 function latestUsd(points,currency,today) {
   return (Array.isArray(points)?points:[])
-    .filter(point=>typeof point.date==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(point.date) && point.date<=today)
+    .filter(point=>typeof point.date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(point.date) && point.date<=today)
     .map(point=>({
       date:point.date,
       value:Number(point.price_value_dollar)>0?Number(point.price_value_dollar):

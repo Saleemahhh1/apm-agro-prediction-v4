@@ -332,8 +332,12 @@ export async function getGlobalCommodityPrices({ fetchImpl = fetch, now = () => 
 
     // The international endpoint is the FAO export-price catalogue. Consider
     // every matching UUID; never select an arbitrary prefix of catalogue order.
+    // FPMA may expose the commodity as a numeric catalogue ID and put
+    // the human-readable name in commodity_name (as it does for domestic
+    // series). Match the label first, retaining compatibility with older
+    // responses that return a textual commodity field.
     const matches = allSeries.filter(series =>
-      series.uuid && commodity.match.test(asText(series.commodity))
+      series.uuid && commodity.match.test(asText(series.commodity_name) || asText(series.commodity))
     );
     if (!matches.length) {
       commodities.push({ id:commodity.id,label:commodity.label,status:"no_data",records:[],message:"No international export-price series is currently published for this commodity." });

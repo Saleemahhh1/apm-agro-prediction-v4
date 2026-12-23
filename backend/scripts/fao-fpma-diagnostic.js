@@ -20,6 +20,8 @@ async function inspectCatalogue(useNewerThan) {
     totalReported: payload?.count ?? payload?.total ?? null,
     firstPageSeries: series.length,
     countryCodes: [...new Set(series.map(item => item.iso3_country_code).filter(Boolean))],
+    firstSeriesKeys: series[0] ? Object.keys(series[0]) : [],
+    firstSeriesSample: series[0] || null,
     commodities: [...new Set(series.map(item => typeof item.commodity === "string" ? item.commodity : item.commodity?.name).filter(Boolean))]
   };
 }

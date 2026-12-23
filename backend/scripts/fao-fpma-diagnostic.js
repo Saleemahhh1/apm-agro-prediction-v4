@@ -15,6 +15,22 @@ async function inspectCatalogue(useNewerThan) {
   }
   const payload = await response.json();
   const series = Array.isArray(payload?.results) ? payload.results : Array.isArray(payload) ? payload : [];
+  let firstPricePoint = null;
+  if (series[0]?.uuid) {
+    const priceUrl = new URL("FpmaSeriePrice/", FPMA_BASE);
+    priceUrl.searchParams.set("uuid__in", series[0].uuid);
+    priceUrl.searchParams.set("periodicity", series[0].periodicity?.[0]?.period || "weekly");
+    priceUrl.searchParams.set("page_size", "3");
+    const priceResponse = await fetch(priceUrl, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (priceResponse.ok) {
+      const pricePayload = await priceResponse.json();
+      const priceResults = Array.isArray(pricePayload?.results) ? pricePayload.results : [];
+      firstPricePoint = priceResults[0]?.datapoints?.[0] || null;
+    }
+  }
   return {
     filter: useNewerThan ? "with newerThan=2023-01-01" : "without newerThan",
     totalReported: payload?.count ?? payload?.total ?? null,
@@ -22,7 +38,8 @@ async function inspectCatalogue(useNewerThan) {
     countryCodes: [...new Set(series.map(item => item.iso3_country_code).filter(Boolean))],
     firstSeriesKeys: series[0] ? Object.keys(series[0]) : [],
     firstSeriesSample: series[0] || null,
-    commodities: [...new Set(series.map(item => item.commodity_name).filter(Boolean))]
+    commodities: [...new Set(series.map(item => item.commodity_name).filter(Boolean))],
+    firstPricePoint
   };
 }
 

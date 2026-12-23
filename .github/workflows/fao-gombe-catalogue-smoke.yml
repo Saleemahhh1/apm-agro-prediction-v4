@@ -1,0 +1,22 @@
+name: FAO Gombe state catalogue price check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/scripts/fao-gombe-catalogue-smoke.js"
+      - ".github/workflows/fao-gombe-catalogue-smoke.yml"
+
+jobs:
+  gombe-catalogue-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+      - name: Check FAO Nigeria Gombe catalogue and price observations
+        run: node scripts/fao-gombe-catalogue-smoke.js

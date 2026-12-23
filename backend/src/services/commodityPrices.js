@@ -23,6 +23,7 @@ export const COMMODITIES = Object.freeze([
 const asArray = value => Array.isArray(value) ? value : [];
 const asText = value => typeof value === "string" ? value : (value?.code || value?.iso_code || value?.name || value?.label || "");
 const normalizeAdministrativeUnit = value => asText(value).toLocaleLowerCase()
+  .replace(/\s*\(\s*\d+\s*\)\s*$/g, "")
   .replace(/\b(state|province|region)\b$/i, "")
   .replace(/[.,]/g, "")
   .replace(/\s+/g, " ")
@@ -126,7 +127,12 @@ export async function getRegionalCommodityPrices({ country, state = "", currency
       });
       continue;
     }
-    let matches = countrySeries.filter(series => commodity.match.test(asText(series.commodity)));
+    // FPMA's API exposes a numeric commodity ID in `commodity` and the
+    // human-readable label in `commodity_name`. Prefer the label while
+    // retaining compatibility with older/normalized payloads that use text.
+    let matches = countrySeries.filter(series =>
+      commodity.match.test(asText(series.commodity_name) || asText(series.commodity))
+    );
     const retail = matches.filter(series => /retail/i.test(asText(series.price_type)));
     if (retail.length) matches = retail;
 
@@ -175,7 +181,7 @@ export async function getRegionalCommodityPrices({ country, state = "", currency
       return {
         seriesUuid:series.uuid,
         market:asText(series.market) || asText(series.market_name) || asText(series.admin_unit1) || "Market not specified",
-        administrativeArea:asText(point.admin_unit1) || asText(point.admin_unit) || asText(series.admin_unit1) || asText(series.admin_unit) || "",
+        administrativeArea:asText(point.admin_unit1) || asText(point.admin_unit) || asText(series.admin_unit1) || asText(series.admin_unit) || asText(series.admin_unit2) || "",
         priceType:asText(series.price_type) || "Market price",
         price:Number(point.price_value),
         history:asArray(datapoints.get(series.uuid))

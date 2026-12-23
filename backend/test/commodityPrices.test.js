@@ -493,3 +493,72 @@ test("FX conversion rejects missing, malformed and future-dated reference timest
   assert.equal(record.convertedPrice,null);
   assert.equal(record.fxDate,null);
 });
+
+
+test("regional adapter reads FPMA's real commodity_name and normalizes admin_unit labels with numeric suffixes", async () => {
+  const series = [
+    {
+      uuid:"fao-rice-gombe",
+      iso3_country_code:"NGA",
+      commodity:3920,
+      commodity_name:"Rice (milled)",
+      price_type:"RETAIL",
+      market:2459,
+      market_name:"Gombe Main Market",
+      admin_unit:"Gombe State (1)",
+      admin_unit2:"",
+      currency:"NGN",
+      measure_unit_label:"Kg",
+      periodicity:[{period:"weekly",end_date:"2026-10-28"}]
+    },
+    {
+      uuid:"fao-maize-oyo",
+      iso3_country_code:"NGA",
+      commodity:3921,
+      commodity_name:"Maize (white)",
+      price_type:"RETAIL",
+      market:2460,
+      market_name:"Ibadan Market",
+      admin_unit:"Oyo State (1)",
+      admin_unit2:"",
+      currency:"NGN",
+      measure_unit_label:"Kg",
+      periodicity:[{period:"weekly",end_date:"2026-10-28"}]
+    }
+  ];
+  const fetchImpl = async url => {
+    const parsed = new URL(url);
+    if (parsed.pathname.endsWith("/FpmaSerieDomestic/")) {
+      return {ok:true,json:async()=>({count:series.length,results:series})};
+    }
+    if (parsed.pathname.endsWith("/FpmaSeriePrice/")) {
+      const uuids = parsed.searchParams.get("uuid__in").split(",");
+      return {ok:true,json:async()=>({results:uuids.map(uuid=>({
+        uuid,
+        datapoints:[{
+          id:11562834,
+          price_value:543.8,
+          date:"2026-10-28",
+          periodicity:"weekly",
+          conversion_factor:1
+        }]
+      }))})};
+    }
+    throw new Error("Unexpected FPMA endpoint: "+parsed.pathname);
+  };
+
+  const gombe = await getRegionalCommodityPrices({
+    country:"Nigeria",state:"Gombe State",currencyCode:"NGN",fetchImpl,
+    now:()=>new Date("2026-12-23T00:00:00.000Z")
+  });
+  const rice = gombe.commodities.find(item=>item.id==="rice");
+  const maize = gombe.commodities.find(item=>item.id==="maize");
+  assert.equal(rice.countrywideRecords.length,1);
+  assert.equal(rice.records.length,1);
+  assert.equal(rice.records[0].market,"Gombe Main Market");
+  assert.equal(rice.records[0].administrativeArea,"Gombe State (1)");
+  assert.equal(rice.records[0].price,543.8);
+  assert.equal(maize.countrywideRecords.length,1);
+  assert.equal(maize.records.length,0);
+  assert.equal(maize.stateStatus,"no_data");
+});

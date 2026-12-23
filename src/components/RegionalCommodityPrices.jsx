@@ -45,7 +45,7 @@ export default function RegionalCommodityPrices({ profile }) {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-apmGreen">REGIONAL MARKET INTELLIGENCE</p>
           <h2 className="mt-1 text-lg font-bold text-white">Current Commodity Prices</h2>
-          <p className="mt-1 text-xs text-white/50">{profile?.state ? `${profile.state}, ${profile.country}` : profile?.country || "Your region"} · Verified FAO market observations, with countrywide and state scopes kept separate.</p>
+          <p className="mt-1 text-xs text-white/50">{scope === "country" ? `${profile?.country || "Your country"} · Countrywide markets` : `${profile?.state || "Your state"}, ${profile?.country || ""} · State markets`} · Verified FAO market observations, with countrywide and state scopes kept separate.</p>
         </div>
         <button type="button" onClick={() => load({ refresh:true })} disabled={loading || !profile?.country} className="rounded-lg border border-apmGreen/30 px-3 py-2 text-xs font-semibold text-apmGreen transition hover:bg-apmGreen/10 disabled:opacity-50">{loading ? "Updating…" : "Refresh prices"}</button>
       </div>
@@ -82,7 +82,7 @@ export default function RegionalCommodityPrices({ profile }) {
                       {record.convertedPrice == null && <p className="mt-1 text-[10px] text-apmGold/70">Showing original source currency; conversion quote unavailable.</p>}
                       <PriceHistorySparkline history={record.history} valueKey="price" stroke="#39c77a" />
                       <div className="mt-3 border-t border-white/10 pt-2 text-[10px] leading-5 text-white/50">
-                        <p>{record.market}</p>
+                        <p>{record.market}{scope === "country" && record.administrativeArea ? ` · ${record.administrativeArea}, ${profile?.country}` : ""}</p>
                         <p>{record.priceType} · {record.date}</p>
                       </div>
                     </>

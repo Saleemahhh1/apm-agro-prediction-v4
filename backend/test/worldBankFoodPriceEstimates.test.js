@@ -79,6 +79,7 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   const beans = result.commodities.find(item => item.id === "beans");
   assert.equal(requestedUrls.length, 6);
   assert.deepEqual(requestedUrls.map(url => new URL(url).searchParams.get("year")).sort(), ["2021", "2022", "2023", "2024", "2025", "2026"]);
+  assert.equal(requestedUrls.every(url => new URL(url).pathname.endsWith("/nga_2021_rtfp_v02_m")), true);
   assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("ISO3") === "NGA"), true);
   assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("limit") === "10000"), true);
   assert.equal(requestedUrls.every(url => !new URL(url).searchParams.has("price_date")), true);

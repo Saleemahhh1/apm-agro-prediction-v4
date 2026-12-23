@@ -29,7 +29,8 @@ async function main() {
   const series = Array.isArray(payload?.results) ? payload.results : Array.isArray(payload) ? payload : [];
   const nigeria = series.filter(item=>item.iso3_country_code==="NGA");
   const today = new Date().toISOString().slice(0,10);
-  const summary = [];\n  let firstRicePriceDiagnostic = null;
+  const summary = [];
+  let firstRicePriceDiagnostic = null;
 
   for (const target of TARGETS) {
     let matches = nigeria.filter(item=>target.match.test(String(item.commodity_name || "")));
@@ -77,7 +78,7 @@ async function main() {
         for (const row of priceRows) {
           const points = Array.isArray(row.datapoints) ? row.datapoints : [];
           const latest = points
-            .filter(point=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(point.date || "")) && point.date<=today && Number.isFinite(Number(point.price_value)) && Number(point.price_value)>0)
+            .filter(point=>/^\d{4}-\d{2}-\d{2}$/.test(String(point.date || "")) && point.date<=today && Number.isFinite(Number(point.price_value)) && Number(point.price_value)>0)
             .sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
           if (!latest) continue;
           const meta = batch.find(item=>item.uuid===row.uuid);

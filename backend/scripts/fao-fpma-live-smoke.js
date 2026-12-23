@@ -29,7 +29,7 @@ async function main() {
   const series = Array.isArray(payload?.results) ? payload.results : Array.isArray(payload) ? payload : [];
   const nigeria = series.filter(item=>item.iso3_country_code==="NGA");
   const today = new Date().toISOString().slice(0,10);
-  const summary = [];
+  const summary = [];\n  let firstRicePriceDiagnostic = null;
 
   for (const target of TARGETS) {
     let matches = nigeria.filter(item=>target.match.test(String(item.commodity_name || "")));
@@ -51,6 +51,29 @@ async function main() {
         priceUrl.searchParams.set("page_size","250");
         const pricePayload = await fetchJson(priceUrl);
         const priceRows = Array.isArray(pricePayload?.results) ? pricePayload.results : Array.isArray(pricePayload) ? pricePayload : [];
+        if (target.id === "rice" && firstRicePriceDiagnostic === null) {
+          firstRicePriceDiagnostic = {
+            query:priceUrl.toString(),
+            payloadKeys:pricePayload && typeof pricePayload === "object" ? Object.keys(pricePayload) : [],
+            count:pricePayload?.count ?? null,
+            resultCount:priceRows.length,
+            firstRow:priceRows[0] || null
+          };
+          if (priceRows.length === 0 && batch.length > 0) {
+            const singleUrl = new URL("FpmaSeriePrice/", FPMA_BASE);
+            singleUrl.searchParams.set("uuid__in",batch[0].uuid);
+            singleUrl.searchParams.set("periodicity",period);
+            singleUrl.searchParams.set("page_size","10");
+            const singlePayload = await fetchJson(singleUrl);
+            const singleRows = Array.isArray(singlePayload?.results) ? singlePayload.results : Array.isArray(singlePayload) ? singlePayload : [];
+            firstRicePriceDiagnostic.singleUuid = {
+              query:singleUrl.toString(),
+              count:singlePayload?.count ?? null,
+              resultCount:singleRows.length,
+              firstRow:singleRows[0] || null
+            };
+          }
+        }
         for (const row of priceRows) {
           const points = Array.isArray(row.datapoints) ? row.datapoints : [];
           const latest = points
@@ -79,7 +102,7 @@ async function main() {
     });
   }
 
-  console.log(JSON.stringify({country:"Nigeria",countryCode:"NGA",source:"FAO GIEWS FPMA",catalogueSeries:nigeria.length,checkedAt:today,commodities:summary},null,2));
+  console.log(JSON.stringify({country:"Nigeria",countryCode:"NGA",source:"FAO GIEWS FPMA",catalogueSeries:nigeria.length,checkedAt:today,commodities:summary,firstRicePriceDiagnostic},null,2));
   const missing = summary.filter(item=>item.usablePriceSeries===0);
   if (missing.length) {
     throw new Error("No live FAO price observations found for: " + missing.map(item=>item.commodity).join(", "));

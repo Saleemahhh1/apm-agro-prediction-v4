@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { authApi } from "../utils/authApi";
 import PriceHistorySparkline from "./PriceHistorySparkline";
+import { getCommodityScopeLabel, getScopedCommodityRecords } from "../utils/commodityPriceScope.js";
 
 function formatPrice(record) {
   const hasConvertedPrice = record.convertedPrice !== null && record.convertedPrice !== undefined && Number.isFinite(Number(record.convertedPrice));
@@ -45,7 +46,7 @@ export default function RegionalCommodityPrices({ profile }) {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-apmGreen">REGIONAL MARKET INTELLIGENCE</p>
           <h2 className="mt-1 text-lg font-bold text-white">Current Commodity Prices</h2>
-          <p className="mt-1 text-xs text-white/50">{scope === "country" ? `${profile?.country || "Your country"} · Countrywide markets` : `${profile?.state || "Your state"}, ${profile?.country || ""} · State markets`} · Verified FAO market observations, with countrywide and state scopes kept separate.</p>
+          <p className="mt-1 text-xs text-white/50">{getCommodityScopeLabel({ scope, country:profile?.country, state:profile?.state, source:"Verified FAO market observations" })}, with countrywide and state scopes kept separate.</p>
         </div>
         <button type="button" onClick={() => load({ refresh:true })} disabled={loading || !profile?.country} className="rounded-lg border border-apmGreen/30 px-3 py-2 text-xs font-semibold text-apmGreen transition hover:bg-apmGreen/10 disabled:opacity-50">{loading ? "Updating…" : "Refresh prices"}</button>
       </div>
@@ -63,7 +64,7 @@ export default function RegionalCommodityPrices({ profile }) {
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {data.commodities?.map(item => {
-              const scopedRecords = scope === "country" ? item.countrywideRecords : hasState ? item.records : [];
+              const scopedRecords = getScopedCommodityRecords(item, scope, hasState);
               const record = scopedRecords?.[0];
               const stale = record && (data.stale === true || isOld(record.date));
               const cacheStale = record && data.stale === true;

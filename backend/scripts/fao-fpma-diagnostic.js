@@ -1,25 +1,37 @@
-import { getRegionalCommodityPrices } from "../src/services/commodityPrices.js";
+const FPMA_BASE = "https://fpma.fao.org/giews/v4/global/price_module/api/v1/";
 
-try {
-  const result = await getRegionalCommodityPrices({ country: "Nigeria" });
-  console.log(JSON.stringify({
-    diagnostic: "FAO GIEWS FPMA Nigeria catalogue check",
-    country: result.country,
-    countryCode: result.countryCode,
-    source: result.source,
-    updatedAt: result.updatedAt,
-    commodities: (result.commodities || []).map(item => ({
-      commodity: item.id,
-      countrywideMarkets: (item.countrywideRecords || []).length,
-      latestDate: item.countrywideRecords?.[0]?.date || null,
-      status: item.countrywideStatus || item.status
-    }))
-  }, null, 2));
-} catch (error) {
-  console.log(JSON.stringify({
-    diagnostic: "FAO GIEWS FPMA Nigeria catalogue check",
-    outcome: "upstream_error",
-    errorName: error?.name || "Error",
-    errorCode: typeof error?.code === "string" || typeof error?.code === "number" ? error.code : null
-  }, null, 2));
+async function inspectCatalogue(useNewerThan) {
+  const url = new URL("FpmaSerieDomestic/", FPMA_BASE);
+  url.searchParams.set("iso3_country_codes", "NGA");
+  url.searchParams.set("page_size", "250");
+  if (useNewerThan) url.searchParams.set("newerThan", "2023-01-01");
+
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(12000)
+  });
+  if (!response.ok) {
+    return { filter: useNewerThan ? "with newerThan" : "without newerThan", httpStatus: response.status };
+  }
+  const payload = await response.json();
+  const series = Array.isArray(payload?.results) ? payload.results : Array.isArray(payload) ? payload : [];
+  return {
+    filter: useNewerThan ? "with newerThan=2023-01-01" : "without newerThan",
+    totalReported: payload?.count ?? payload?.total ?? null,
+    firstPageSeries: series.length,
+    countryCodes: [...new Set(series.map(item => item.iso3_country_code).filter(Boolean))],
+    commodities: [...new Set(series.map(item => typeof item.commodity === "string" ? item.commodity : item.commodity?.name).filter(Boolean))]
+  };
+}
+
+for (const useNewerThan of [false, true]) {
+  try {
+    console.log(JSON.stringify(await inspectCatalogue(useNewerThan)));
+  } catch (error) {
+    console.log(JSON.stringify({
+      filter: useNewerThan ? "with newerThan=2023-01-01" : "without newerThan",
+      outcome: "upstream_error",
+      errorName: error?.name || "Error"
+    }));
+  }
 }

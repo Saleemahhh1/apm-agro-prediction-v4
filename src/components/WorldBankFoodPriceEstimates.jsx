@@ -49,7 +49,7 @@ export default function WorldBankFoodPriceEstimates({ profile }) {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-apmGreen">WORLD BANK · REAL TIME FOOD PRICES</p>
           <h2 className="mt-1 text-lg font-bold text-white">Monthly Country & Market Estimates</h2>
-          <p className="mt-1 text-xs text-white/50">{profile?.state ? profile.state + ", " + profile.country : profile?.country || "Your region"} · Market-level estimates, not direct live quotes.</p>
+          <p className="mt-1 text-xs text-white/50">{scope === "country" ? `${profile?.country || "Your country"} · Country markets` : `${profile?.state || "Your state"}, ${profile?.country || ""} · State markets`} · Market-level estimates, not direct live quotes.</p>
         </div>
         <button type="button" onClick={() => void load({ refresh: true })} disabled={loading || !profile?.country} className="rounded-lg border border-apmGreen/30 px-3 py-2 text-xs font-semibold text-apmGreen transition hover:bg-apmGreen/10 disabled:opacity-50">
           {loading ? "Updating…" : "Refresh estimates"}

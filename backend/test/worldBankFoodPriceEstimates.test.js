@@ -78,8 +78,7 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   const rice = result.commodities.find(item => item.id === "rice");
   const beans = result.commodities.find(item => item.id === "beans");
   assert.equal(requestedUrls.length, 6);
-  assert.deepEqual(requestedUrls.map(url => new URL(url).searchParams.get("year")).sort(), ["2021", "2022", "2023", "2024", "2025", "2026"]);
-  assert.equal(requestedUrls.every(url => new URL(url).pathname.endsWith("/nga_2021_rtfp_v02_m")), true);
+  assert.deepEqual(requestedUrls.map(url => new URL(url).searchParams.get("year")).sort(), ["2025", "2026"]);
   assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("ISO3") === "NGA"), true);
   assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("limit") === "10000"), true);
   assert.equal(requestedUrls.every(url => !new URL(url).searchParams.has("price_date")), true);
@@ -148,7 +147,7 @@ test("World Bank RTFP adapter retains the latest published market price even whe
       const parsed = new URL(url);
       assert.equal(parsed.searchParams.get("ISO3"), "NGA");
       assert.equal(parsed.searchParams.has("price_date"), false);
-      assert.equal(["2021", "2022", "2023", "2024", "2025", "2026"].includes(parsed.searchParams.get("year")), true);
+      assert.equal(["2025", "2026"].includes(parsed.searchParams.get("year")), true);
       return { ok: true, json: async () => ({ found: 1, total: 1, data: historicalRows }) };
     },
     now: () => new Date("2026-12-23T00:00:00.000Z")

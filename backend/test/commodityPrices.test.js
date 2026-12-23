@@ -562,3 +562,45 @@ test("regional adapter reads FPMA's real commodity_name and normalizes admin_uni
   assert.equal(maize.records.length,0);
   assert.equal(maize.stateStatus,"no_data");
 });
+
+
+test("global FAO benchmark matches numeric commodity IDs through commodity_name and keeps USD prices", async () => {
+  const series = [
+    {uuid:"intl-rice",commodity:3920,commodity_name:"Rice, Thai 5%",currency:"USD",country_name:"Thailand",market_name:"Bangkok export market",measure_unit_label:"tonne",periodicity:[{period:"monthly"}]},
+    {uuid:"intl-maize",commodity:3921,commodity_name:"Maize, yellow",currency:"USD",country_name:"United States",market_name:"US Gulf export market",measure_unit_label:"tonne",periodicity:[{period:"monthly"}]},
+    {uuid:"intl-beans",commodity:3922,commodity_name:"Beans, dry",currency:"USD",country_name:"Ethiopia",market_name:"Export market",measure_unit_label:"tonne",periodicity:[{period:"monthly"}]},
+    {uuid:"intl-potato",commodity:3923,commodity_name:"Potatoes",currency:"USD",country_name:"Netherlands",market_name:"Export market",measure_unit_label:"tonne",periodicity:[{period:"monthly"}]}
+  ];
+  const prices = {
+    "intl-rice":512,
+    "intl-maize":211.8,
+    "intl-beans":780,
+    "intl-potato":450
+  };
+  const fetchImpl = async url => {
+    const parsed = new URL(url);
+    if(parsed.pathname.endsWith("/FpmaSerieInternational/")) {
+      return {ok:true,json:async()=>({count:series.length,results:series})};
+    }
+    if(parsed.pathname.endsWith("/FpmaSeriePrice/")) {
+      const uuids = parsed.searchParams.get("uuid__in").split(",");
+      return {ok:true,json:async()=>({results:uuids.map(uuid=>({
+        uuid,
+        datapoints:[{date:"2026-11-01",price_value:prices[uuid],price_value_dollar:prices[uuid],periodicity:"monthly"}]
+      }))})};
+    }
+    throw new Error("Unexpected FPMA endpoint: "+parsed.pathname);
+  };
+  const result = await getGlobalCommodityPrices({
+    fetchImpl,
+    now:()=>new Date("2026-12-23T00:00:00.000Z")
+  });
+  assert.equal(result.currency,"USD");
+  for (const [id,expected] of [["rice",512],["maize",211.8],["beans",780],["potato",450]]) {
+    const item = result.commodities.find(commodity=>commodity.id===id);
+    assert.equal(item.status,"available",id+" should match the FPMA commodity_name");
+    assert.equal(item.records[0].priceUSD,expected);
+    assert.equal(item.records[0].currency,"USD");
+    assert.equal(item.records[0].date,"2026-11-01");
+  }
+});

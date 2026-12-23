@@ -4,7 +4,6 @@ const DATA_API_URL = "https://microdata.worldbank.org/api/tables/data/fcv/wld_20
 const DATASET_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 25;
-const LOOKBACK_MONTHS = 6;
 
 const COMMODITY_TICKERS = [
   { id: "rice", label: "Rice", tickers: [{ id: "rice", label: "Rice" }, { id: "rice_fao", label: "Rice (FAO series)" }] },
@@ -43,11 +42,6 @@ function validDate(value, currentDate) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= currentDate;
 }
 
-function startDateFor(now) {
-  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - LOOKBACK_MONTHS, 1));
-  return date.toISOString().slice(0, 10);
-}
-
 function parseTickerUnit(components, ticker) {
   const source = String(components || "");
   const match = source.match(new RegExp("(?:^|,\\s*)" + ticker + "\\s*\\(([^,]+)", "i"));
@@ -65,14 +59,12 @@ async function fetchJson(url, fetchImpl) {
 
 async function fetchRecentRows(iso3, currentDate, fetchImpl) {
   const rows = [];
-  const startDate = startDateFor(new Date(currentDate + "T00:00:00.000Z"));
   let offset = 0;
   let expectedTotal = null;
   let pages = 0;
   while (pages < MAX_PAGES) {
     const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
-    url.searchParams.set("price_date", ">=" + startDate);
     url.searchParams.set("fields", REQUEST_FIELDS.join(","));
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("offset", String(offset));
@@ -112,7 +104,7 @@ export async function getWorldBankFoodPriceEstimates({
   }
 
   const rows = await fetchRecentRows(iso3, currentDate, fetchImpl);
-  const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
+  // World Bank Microdata API supports range filters for numeric columns. price_date is a date/string field,\n  // so filtering it server-side with `>=` can silently return zero rows. Fetch the country rows\n  // using the indexed ISO3 filter, then validate dates locally and select the latest observation per market.\n  const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
   const normalizedState = normalizeArea(state);
   const commodities = COMMODITY_TICKERS.map(spec => {
     const observations = [];

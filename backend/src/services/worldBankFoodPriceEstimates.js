@@ -2,9 +2,8 @@ import { COUNTRY_ISO3 } from "./commodityPrices.js";
 
 const DATA_API_URL = "https://microdata.worldbank.org/api/tables/data/fcv/wld_2021_rtfp_v02_m";
 const DATASET_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 10000;
 const MAX_PAGES = 25;
-const LOOKBACK_MONTHS = 6;
 
 const COMMODITY_TICKERS = [
   { id: "rice", label: "Rice", tickers: [{ id: "rice", label: "Rice" }, { id: "rice_fao", label: "Rice (FAO series)" }] },
@@ -15,7 +14,7 @@ const COMMODITY_TICKERS = [
 
 const BASE_FIELDS = [
   "ISO3", "country", "adm1_name", "adm2_name", "mkt_name", "lat", "lon", "geo_id",
-  "price_date", "currency", "components", "spatially_interpolated", "data_coverage",
+  "price_date", "year", "currency", "components", "spatially_interpolated", "data_coverage",
   "data_coverage_recent", "index_confidence_score"
 ];
 const PRICE_FIELDS = COMMODITY_TICKERS.flatMap(item => item.tickers.flatMap(ticker => [
@@ -43,11 +42,6 @@ function validDate(value, currentDate) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= currentDate;
 }
 
-function startDateFor(now) {
-  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - LOOKBACK_MONTHS, 1));
-  return date.toISOString().slice(0, 10);
-}
-
 function parseTickerUnit(components, ticker) {
   const source = String(components || "");
   const match = source.match(new RegExp("(?:^|,\\s*)" + ticker + "\\s*\\(([^,]+)", "i"));
@@ -59,20 +53,23 @@ async function fetchJson(url, fetchImpl) {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw new Error("World Bank food-price API returned HTTP " + response.status);
+  if (!response.ok) {
+    const details = typeof response.text === "function" ? await response.text().catch(() => "") : "";
+    throw new Error("World Bank food-price API returned HTTP " + response.status + (details ? ": " + details.slice(0, 300) : ""));
+  }
   return response.json();
 }
 
-async function fetchRecentRows(iso3, currentDate, fetchImpl) {
+async function fetchYearRows(iso3, year, fetchImpl) {
   const rows = [];
-  const startDate = startDateFor(new Date(currentDate + "T00:00:00.000Z"));
   let offset = 0;
   let expectedTotal = null;
   let pages = 0;
   while (pages < MAX_PAGES) {
     const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
-    url.searchParams.set("price_date", ">=" + startDate);
+    // The year column is stored as text in this Microdata table: exact matches work, numeric range filters do not.
+    url.searchParams.set("year", String(year));
     url.searchParams.set("fields", REQUEST_FIELDS.join(","));
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("offset", String(offset));
@@ -86,9 +83,18 @@ async function fetchRecentRows(iso3, currentDate, fetchImpl) {
     if (!payload.data.length || payload.data.length < PAGE_SIZE || (expectedTotal !== null && offset >= expectedTotal)) break;
   }
   if (pages >= MAX_PAGES && expectedTotal !== null && offset < expectedTotal) {
-    throw new Error("World Bank food-price API pagination limit reached before all recent observations were retrieved.");
+    throw new Error("World Bank food-price API pagination limit reached before all country observations were retrieved.");
   }
   return rows;
+}
+
+async function fetchRecentRows(iso3, currentDate, fetchImpl) {
+  const currentYear = new Date(currentDate + "T00:00:00.000Z").getUTCFullYear();
+  // Search a bounded six-year window so countries with older published observations
+  // are not incorrectly reported as having no feed.
+  const years = Array.from({ length: 6 }, (_, index) => currentYear - index);
+  const yearResults = await Promise.all(years.map(year => fetchYearRows(iso3, year, fetchImpl)));
+  return yearResults.flat();
 }
 
 export async function getWorldBankFoodPriceEstimates({
@@ -112,6 +118,7 @@ export async function getWorldBankFoodPriceEstimates({
   }
 
   const rows = await fetchRecentRows(iso3, currentDate, fetchImpl);
+  // The API date/year columns are text fields, so request the country rows without range filters and validate dates locally.
   const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
   const normalizedState = normalizeArea(state);
   const commodities = COMMODITY_TICKERS.map(spec => {

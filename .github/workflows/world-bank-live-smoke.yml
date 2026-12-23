@@ -1,0 +1,25 @@
+name: World Bank live price smoke test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/src/services/worldBankFoodPriceEstimates.js"
+      - "backend/test/worldBankFoodPriceEstimates.test.js"
+      - "backend/scripts/world-bank-live-smoke.js"
+      - ".github/workflows/world-bank-live-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  nigeria-rtfp-live-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+      - name: Verify live World Bank Nigeria prices
+        run: node scripts/world-bank-live-smoke.js

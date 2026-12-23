@@ -2,7 +2,7 @@ import { COUNTRY_ISO3 } from "./commodityPrices.js";
 
 const DATA_API_URL = "https://microdata.worldbank.org/api/tables/data/fcv/wld_2021_rtfp_v02_m";
 const DATASET_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 10000;
 const MAX_PAGES = 25;
 
 const COMMODITY_TICKERS = [
@@ -14,7 +14,7 @@ const COMMODITY_TICKERS = [
 
 const BASE_FIELDS = [
   "ISO3", "country", "adm1_name", "adm2_name", "mkt_name", "lat", "lon", "geo_id",
-  "price_date", "currency", "components", "spatially_interpolated", "data_coverage",
+  "price_date", "year", "currency", "components", "spatially_interpolated", "data_coverage",
   "data_coverage_recent", "index_confidence_score"
 ];
 const PRICE_FIELDS = COMMODITY_TICKERS.flatMap(item => item.tickers.flatMap(ticker => [
@@ -59,12 +59,15 @@ async function fetchJson(url, fetchImpl) {
 
 async function fetchRecentRows(iso3, currentDate, fetchImpl) {
   const rows = [];
+  const firstYear = new Date(currentDate + "T00:00:00.000Z").getUTCFullYear() - 5;
   let offset = 0;
   let expectedTotal = null;
   let pages = 0;
   while (pages < MAX_PAGES) {
     const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
+    // The Microdata API supports numeric range filters; `year` is numeric while `price_date` is a date/string field.
+    url.searchParams.set("year", ">=" + firstYear);
     url.searchParams.set("fields", REQUEST_FIELDS.join(","));
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("offset", String(offset));
@@ -104,9 +107,7 @@ export async function getWorldBankFoodPriceEstimates({
   }
 
   const rows = await fetchRecentRows(iso3, currentDate, fetchImpl);
-  // World Bank Microdata API supports range filters for numeric columns. price_date is a date/string field,
-  // so filtering it server-side with `>=` can silently return zero rows. Fetch the country rows
-  // using the indexed ISO3 filter, then validate dates locally and select the latest observation per market.
+  // The API filters by country and numeric year; validate the exact observation date locally and select the latest market rows.
   const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
   const normalizedState = normalizeArea(state);
   const commodities = COMMODITY_TICKERS.map(spec => {

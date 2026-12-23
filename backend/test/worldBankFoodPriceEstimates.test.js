@@ -79,8 +79,8 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   const beans = result.commodities.find(item => item.id === "beans");
   assert.equal(new URL(requestedUrl).searchParams.get("ISO3"), "NGA");
   assert.equal(new URL(requestedUrl).searchParams.get("limit"), "10000");
-  assert.equal(new URL(requestedUrl).searchParams.get("year"), ">=2021");
-  assert.equal(new URL(requestedUrl).searchParams.has("price_date"), false, "date filtering is validated locally; API range filtering uses numeric year");
+  assert.equal(new URL(requestedUrl).searchParams.has("price_date"), false, "date filtering is validated locally because the API date column is text");
+  assert.equal(new URL(requestedUrl).searchParams.has("year"), false, "year is also a text field in this table");
   assert.equal(new URL(requestedUrl).searchParams.get("fields").includes("c_potatoes_fao"), false);
   assert.equal(rice.records.length, 1);
   assert.equal(rice.records[0].market, "Kano Central Market");
@@ -146,7 +146,7 @@ test("World Bank RTFP adapter retains the latest published market price even whe
       const parsed = new URL(url);
       assert.equal(parsed.searchParams.get("ISO3"), "NGA");
       assert.equal(parsed.searchParams.has("price_date"), false);
-      assert.equal(parsed.searchParams.get("year"), ">=2021");
+      assert.equal(parsed.searchParams.has("year"), false);
       return { ok: true, json: async () => ({ found: 1, total: 1, data: historicalRows }) };
     },
     now: () => new Date("2026-12-23T00:00:00.000Z")

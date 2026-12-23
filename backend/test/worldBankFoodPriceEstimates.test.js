@@ -79,6 +79,7 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   const beans = result.commodities.find(item => item.id === "beans");
   assert.equal(new URL(requestedUrl).searchParams.get("ISO3"), "NGA");
   assert.equal(new URL(requestedUrl).searchParams.get("limit"), "1000");
+  assert.equal(new URL(requestedUrl).searchParams.has("price_date"), false, "date filtering is performed locally because the API date column is not a numeric range field");
   assert.equal(new URL(requestedUrl).searchParams.get("fields").includes("c_potatoes_fao"), false);
   assert.equal(rice.records.length, 1);
   assert.equal(rice.records[0].market, "Kano Central Market");
@@ -122,4 +123,34 @@ test("World Bank RTFP adapter rejects upstream errors instead of fabricating pri
     }),
     /World Bank food-price API returned HTTP 503/
   );
+});
+
+
+test("World Bank RTFP adapter retains the latest published market price even when it is older than six months", async () => {
+  const historicalRows = [{
+    ISO3: "NGA",
+    country: "Nigeria",
+    adm1_name: "Gombe",
+    adm2_name: "Gombe",
+    mkt_name: "Gombe Main Market",
+    geo_id: "gid-gombe-historical",
+    price_date: "2025-09-01",
+    currency: "NGN",
+    components: "rice (2.8 KG, Index Weight = 0.2)",
+    c_rice: "4200"
+  }];
+  const result = await getWorldBankFoodPriceEstimates({
+    country: "Nigeria",
+    fetchImpl: async url => {
+      const parsed = new URL(url);
+      assert.equal(parsed.searchParams.get("ISO3"), "NGA");
+      assert.equal(parsed.searchParams.has("price_date"), false);
+      return { ok: true, json: async () => ({ found: 1, total: 1, data: historicalRows }) };
+    },
+    now: () => new Date("2026-12-23T00:00:00.000Z")
+  });
+  const rice = result.commodities.find(item => item.id === "rice");
+  assert.equal(rice.countrywideRecords.length, 1);
+  assert.equal(rice.countrywideRecords[0].price, 4200);
+  assert.equal(rice.countrywideRecords[0].date, "2025-09-01");
 });

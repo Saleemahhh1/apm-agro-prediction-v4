@@ -62,15 +62,12 @@ async function fetchJson(url, fetchImpl) {
 
 async function fetchRecentRows(iso3, currentDate, fetchImpl) {
   const rows = [];
-  const firstYear = new Date(currentDate + "T00:00:00.000Z").getUTCFullYear() - 5;
   let offset = 0;
   let expectedTotal = null;
   let pages = 0;
   while (pages < MAX_PAGES) {
     const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
-    // The Microdata API supports numeric range filters; `year` is numeric while `price_date` is a date/string field.
-    url.searchParams.set("year", ">=" + firstYear);
     url.searchParams.set("fields", REQUEST_FIELDS.join(","));
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("offset", String(offset));
@@ -110,7 +107,7 @@ export async function getWorldBankFoodPriceEstimates({
   }
 
   const rows = await fetchRecentRows(iso3, currentDate, fetchImpl);
-  // The API filters by country and numeric year; validate the exact observation date locally and select the latest market rows.
+  // The API date/year columns are text fields, so request the country rows without range filters and validate dates locally.
   const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
   const normalizedState = normalizeArea(state);
   const commodities = COMMODITY_TICKERS.map(spec => {

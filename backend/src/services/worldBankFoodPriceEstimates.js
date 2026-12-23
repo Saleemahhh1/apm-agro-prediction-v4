@@ -104,7 +104,10 @@ export async function getWorldBankFoodPriceEstimates({
   }
 
   const rows = await fetchRecentRows(iso3, currentDate, fetchImpl);
-  // World Bank Microdata API supports range filters for numeric columns. price_date is a date/string field,\n  // so filtering it server-side with `>=` can silently return zero rows. Fetch the country rows\n  // using the indexed ISO3 filter, then validate dates locally and select the latest observation per market.\n  const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
+  // World Bank Microdata API supports range filters for numeric columns. price_date is a date/string field,
+  // so filtering it server-side with `>=` can silently return zero rows. Fetch the country rows
+  // using the indexed ISO3 filter, then validate dates locally and select the latest observation per market.
+  const usableRows = rows.filter(row => row && row.ISO3 === iso3 && validDate(row.price_date, currentDate));
   const normalizedState = normalizeArea(state);
   const commodities = COMMODITY_TICKERS.map(spec => {
     const observations = [];

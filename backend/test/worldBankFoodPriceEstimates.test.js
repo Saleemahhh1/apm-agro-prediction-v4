@@ -64,9 +64,9 @@ const rows = [
 ];
 
 test("World Bank RTFP adapter returns country and exact state market estimates with modelled-data provenance", async () => {
-  let requestedUrl = "";
+  const requestedUrls = [];
   const fetchImpl = async url => {
-    requestedUrl = String(url);
+    requestedUrls.push(String(url));
     return { ok: true, json: async () => ({ found: 3, total: 3, data: rows }) };
   };
   const result = await getWorldBankFoodPriceEstimates({
@@ -77,11 +77,12 @@ test("World Bank RTFP adapter returns country and exact state market estimates w
   });
   const rice = result.commodities.find(item => item.id === "rice");
   const beans = result.commodities.find(item => item.id === "beans");
-  assert.equal(new URL(requestedUrl).searchParams.get("ISO3"), "NGA");
-  assert.equal(new URL(requestedUrl).searchParams.get("limit"), "10000");
-  assert.equal(new URL(requestedUrl).searchParams.has("price_date"), false, "date filtering is validated locally because the API date column is text");
-  assert.equal(new URL(requestedUrl).searchParams.has("year"), false, "year is also a text field in this table");
-  assert.equal(new URL(requestedUrl).searchParams.get("fields").includes("c_potatoes_fao"), false);
+  assert.equal(requestedUrls.length, 6);
+  assert.deepEqual(requestedUrls.map(url => new URL(url).searchParams.get("year")).sort(), ["2021", "2022", "2023", "2024", "2025", "2026"]);
+  assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("ISO3") === "NGA"), true);
+  assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("limit") === "10000"), true);
+  assert.equal(requestedUrls.every(url => !new URL(url).searchParams.has("price_date")), true);
+  assert.equal(requestedUrls.every(url => new URL(url).searchParams.get("fields").includes("c_potatoes_fao") === false), true);
   assert.equal(rice.records.length, 1);
   assert.equal(rice.records[0].market, "Kano Central Market");
   assert.equal(rice.records[0].price, 5400);
@@ -146,7 +147,7 @@ test("World Bank RTFP adapter retains the latest published market price even whe
       const parsed = new URL(url);
       assert.equal(parsed.searchParams.get("ISO3"), "NGA");
       assert.equal(parsed.searchParams.has("price_date"), false);
-      assert.equal(parsed.searchParams.has("year"), false);
+      assert.equal(["2021", "2022", "2023", "2024", "2025", "2026"].includes(parsed.searchParams.get("year")), true);
       return { ok: true, json: async () => ({ found: 1, total: 1, data: historicalRows }) };
     },
     now: () => new Date("2026-12-23T00:00:00.000Z")

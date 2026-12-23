@@ -60,7 +60,7 @@ async function fetchJson(url, fetchImpl) {
   return response.json();
 }
 
-async function fetchRecentRows(iso3, currentDate, fetchImpl) {
+async function fetchYearRows(iso3, year, fetchImpl) {
   const rows = [];
   let offset = 0;
   let expectedTotal = null;
@@ -68,6 +68,8 @@ async function fetchRecentRows(iso3, currentDate, fetchImpl) {
   while (pages < MAX_PAGES) {
     const url = new URL(DATA_API_URL);
     url.searchParams.set("ISO3", iso3);
+    // The year column is stored as text in this Microdata table: exact matches work, numeric range filters do not.
+    url.searchParams.set("year", String(year));
     url.searchParams.set("fields", REQUEST_FIELDS.join(","));
     url.searchParams.set("limit", String(PAGE_SIZE));
     url.searchParams.set("offset", String(offset));
@@ -81,9 +83,16 @@ async function fetchRecentRows(iso3, currentDate, fetchImpl) {
     if (!payload.data.length || payload.data.length < PAGE_SIZE || (expectedTotal !== null && offset >= expectedTotal)) break;
   }
   if (pages >= MAX_PAGES && expectedTotal !== null && offset < expectedTotal) {
-    throw new Error("World Bank food-price API pagination limit reached before all recent observations were retrieved.");
+    throw new Error("World Bank food-price API pagination limit reached before all country observations were retrieved.");
   }
   return rows;
+}
+
+async function fetchRecentRows(iso3, currentDate, fetchImpl) {
+  const currentYear = new Date(currentDate + "T00:00:00.000Z").getUTCFullYear();
+  const years = Array.from({ length: 6 }, (_, index) => currentYear - index);
+  const yearResults = await Promise.all(years.map(year => fetchYearRows(iso3, year, fetchImpl)));
+  return yearResults.flat();
 }
 
 export async function getWorldBankFoodPriceEstimates({

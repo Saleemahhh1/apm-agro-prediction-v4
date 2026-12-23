@@ -53,7 +53,10 @@ async function fetchJson(url, fetchImpl) {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) throw new Error("World Bank food-price API returned HTTP " + response.status);
+  if (!response.ok) {
+    const details = await response.text().catch(() => "");
+    throw new Error("World Bank food-price API returned HTTP " + response.status + (details ? ": " + details.slice(0, 300) : ""));
+  }
   return response.json();
 }
 

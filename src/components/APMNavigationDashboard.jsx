@@ -7,6 +7,7 @@ import WorldBankFoodPriceEstimates from "./WorldBankFoodPriceEstimates";
 import FuturesMarkets from "./FuturesMarkets";
 import WalletSecurityCenter from "./WalletSecurityCenter";
 import AIHelper from "./aiHelper";
+import NotificationsPanel from "./NotificationsPanel";
 
 function AccountDeletionPanel() {
   const [password, setPassword] = useState("");
@@ -333,7 +334,7 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
     if (active === "explorer") return <ExplorerPanel />;
     if (active === "wallet-security") return <WalletSecurityCenter account={account} profile={profile} onProfileUpdated={onProfileUpdated} />;
     if (active === "private") return <><PasswordChangePanel /><AccountDeletionPanel /></>;
-    if (active === "notifications") return <div className="space-y-3"><p className="text-sm leading-6 text-white/55">Notification controls will be enabled after the notification service is connected to the backend.</p>{["Commodity price movements","Prediction market updates","Transaction confirmations","Account security notices"].map(label => <div key={label} className="flex items-center justify-between rounded-xl border border-white/10 p-3"><span className="text-sm text-white/75">{label}</span><span className="rounded-full bg-apmGold/10 px-2.5 py-1 text-[10px] text-apmGold">Coming soon</span></div>)}</div>;
+    if (active === "notifications") return <NotificationsPanel />;
     if (active === "logout") return <LogoutDashboard onConfirm={onLogout} onCancel={() => setActive("profile")} />;
     return null;
   };

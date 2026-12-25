@@ -16,6 +16,7 @@ const factoryInterface = new Interface(FACTORY_ABI);
 export const V2_OUTCOME_CHOICES = Object.freeze({ YES: 1, NO: 2 });
 
 let provider;
+let providerUrl;
 function getConfig() {
   const rpcUrl = String(process.env.BNB_RPC_URL || "").trim();
   const factoryAddress = String(
@@ -32,7 +33,10 @@ function getConfig() {
 }
 
 function getProvider(rpcUrl) {
-  if (!provider) provider = new JsonRpcProvider(rpcUrl);
+  if (!provider || providerUrl !== rpcUrl) {
+    provider = new JsonRpcProvider(rpcUrl);
+    providerUrl = rpcUrl;
+  }
   return provider;
 }
 

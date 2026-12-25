@@ -224,8 +224,7 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
           )}
 
           {data.isFactoryOwner && record?.status === "under_review" && latestInvestigation &&
-            ["submitted", "resubmitted"].includes(latestInvestigation.status) &&
-            ["YES", "NO"].includes(latestInvestigation.recommendation) && !market.resolved && (
+            ["submitted", "resubmitted"].includes(latestInvestigation.status) && !market.resolved && (
             <div className="mt-6 rounded-2xl border border-apmGold/30 bg-apmGold/[.045] p-4 sm:p-5">
               <p className="text-[10px] font-bold uppercase tracking-[.18em] text-apmGold">FACTORY OWNER · FINAL REVIEW</p>
               <h4 className="mt-1 text-base font-extrabold text-white">Review the AI suggestion</h4>
@@ -235,6 +234,8 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
                 <p className="mt-1 text-lg font-extrabold text-apmGold">{latestInvestigation.recommendation}</p>
                 <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-white/65">{latestInvestigation.reasoning}</p>
               </div>
+              {["YES", "NO"].includes(latestInvestigation.recommendation) ? (
+                <>
               <div className="mt-4 flex flex-wrap gap-2">
                 {["YES", "NO"].map(outcome => (
                   <button key={outcome} type="button" onClick={() => setOwnerOutcome(outcome)}
@@ -256,6 +257,10 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
                 className="mt-4 rounded-xl bg-apmGreen px-5 py-3 text-xs font-extrabold text-[#07120c] disabled:cursor-not-allowed disabled:opacity-45">
                 {ownerActionBusy ? "Verifying on-chain…" : "Confirm & Resolve Market"}
               </button>
+                </>
+              ) : (
+                <p className="mt-4 rounded-lg border border-apmGold/20 bg-apmGold/5 p-3 text-xs leading-5 text-apmGold">The AI recommendation is INCONCLUSIVE. No final outcome can be selected from this suggestion. Review the uncertainties and request a new investigation if needed.</p>
+              )}
               <div className="mt-5 border-t border-white/10 pt-4">
                 <p className="text-xs font-semibold text-white">Request further investigation</p>
                 <textarea value={rejectReason} onChange={event => setRejectReason(event.target.value)} maxLength={2000} rows={2}

@@ -124,7 +124,9 @@ router.post("/:marketAddress/finalize", async (req, res, next) => {
           status: "final_resolution",
           finalOutcome: outcome,
           finalResolvedAt: new Date(),
-          finalResolver: verified.resolver
+          finalResolver: verified.resolver,
+          finalTransactionHash: verified.transactionHash,
+          finalResolutionBlockNumber: verified.blockNumber
         },
         $push: {
           auditTrail: {
@@ -138,6 +140,18 @@ router.post("/:marketAddress/finalize", async (req, res, next) => {
       { new: true, runValidators: true }
     );
     if (!record) return res.status(409).json({ message: "The resolution record changed during verification. Refresh and review the current state." });
+
+    const notificationRecipients = new Set([
+      String(req.user._id),
+      ...existing.evidence.map(item => String(item.submittedBy)).filter(Boolean)
+    ]);
+    await Promise.allSettled([...notificationRecipients].map(userId => createNotification({
+      userId,
+      eventKey: "market-finalized:" + chainMarket.chainId + ":" + chainMarket.marketAddress,
+      type: "market_update",
+      title: "Market final resolution published",
+      message: "The Factory Owner finalized this market as " + outcome + ". The result was verified against the BNB V2 Factory transaction."
+    })));
 
     return res.json({
       message: "Final resolution verified from the on-chain V2 Factory transaction.",

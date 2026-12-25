@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 const passkeyCredentialSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   credentialId: { type: String, required: true, unique: true, trim: true, maxlength: 1024 },
-  webAuthnUserId: { type: String, required: true, trim: true, maxlength: 128 },
   publicKey: { type: Buffer, required: true },
   counter: { type: Number, required: true, min: 0 },
   transports: { type: [{ type: String, maxlength: 32 }], default: [] },

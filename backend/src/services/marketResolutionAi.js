@@ -55,7 +55,7 @@ function extractState(text, country) {
 }
 
 function unsupportedSources(text) {
-  const unavailable = unsupportedSources(criteria);
+  const unavailable = [];
   if (/\bAMIS\b/i.test(text)) {
     unavailable.push({ source: "AMIS", reason: "Excluded from APM until written permission is received." });
   }
@@ -112,7 +112,7 @@ async function collectApprovedObservations({ criteria }) {
   const country = extractCountry(criteria);
   const state = extractState(criteria, country);
   const observations = [];
-  const unavailable = [];
+  const unavailable = unsupportedSources(criteria);
 
   if (!criteria) {
     const error = new Error("The on-chain market question does not contain readable resolution criteria.");

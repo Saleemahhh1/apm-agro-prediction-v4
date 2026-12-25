@@ -51,3 +51,5 @@ The following documents describe a restricted futures expansion track. They do n
 4. A CI pass does not prove provider licensing, live-chain identity, production database readiness or real-world service health.
 5. A source-code correction does not alter an already deployed immutable contract.
 6. If an old report conflicts with the current owner-approved policy, the current policy governs; retain the old report as historical evidence and record the supersession explicitly.
+
+- [Market Resolution Center and Account Security Policy](market-resolution-center-and-account-security.md) — evidence deadline, AI research/re-review, owner-only final resolution, clickable price-to-prediction proposal, notifications and optional biometric authentication. These are audited policy requirements, not proof of implementation.

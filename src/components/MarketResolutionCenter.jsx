@@ -105,23 +105,25 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
     setNotice("");
     try {
       if (!confirmedFinalReview) throw new Error("Confirm the final review before resolving the market.");
-      if (!["YES", "NO"].includes(selectedFinalOutcome)) throw new Error("Select YES or NO as the final outcome.");
-      if (selectedFinalOutcome !== latestInvestigation?.recommendation && !ownerReason.trim()) {
+      const outcomeToVerify = pendingResolutionOutcome || selectedFinalOutcome;
+      const reasonToVerify = pendingResolutionOwnerReason || ownerReason.trim();
+      if (!["YES", "NO"].includes(outcomeToVerify)) throw new Error("Select YES or NO as the final outcome.");
+      if (outcomeToVerify !== latestInvestigation?.recommendation && !reasonToVerify) {
         throw new Error("Provide a reason when the final outcome differs from the AI suggestion.");
-      }
-      if (!market?.factoryOwner) throw new Error("The verified Factory Owner address is unavailable. Refresh the market before continuing.");
-      const injectedProvider = getActiveWalletProvider();
-      if (!injectedProvider) throw new Error("Connect the Factory Owner wallet before finalizing this market.");
-      const browserProvider = new BrowserProvider(injectedProvider);
-      const signer = await browserProvider.getSigner();
-      const signerAddress = await signer.getAddress();
-      if (signerAddress.toLowerCase() !== market.factoryOwner.toLowerCase()) {
-        throw new Error("The connected wallet is not the current on-chain Factory Owner.");
       }
 
       let transactionHash = pendingResolutionTxHash;
       if (!transactionHash) {
-        const receipt = await resolveMarket(marketId, selectedFinalOutcome);
+        if (!market?.factoryOwner) throw new Error("The verified Factory Owner address is unavailable. Refresh the market before continuing.");
+        const injectedProvider = getActiveWalletProvider();
+        if (!injectedProvider) throw new Error("Connect the Factory Owner wallet before finalizing this market.");
+        const browserProvider = new BrowserProvider(injectedProvider);
+        const signer = await browserProvider.getSigner();
+        const signerAddress = await signer.getAddress();
+        if (signerAddress.toLowerCase() !== market.factoryOwner.toLowerCase()) {
+          throw new Error("The connected wallet is not the current on-chain Factory Owner.");
+        }
+        const receipt = await resolveMarket(marketId, outcomeToVerify);
         if (!receipt?.hash || receipt.status !== 1) {
           throw new Error("The V2 Factory resolution transaction was not confirmed.");
         }
@@ -137,9 +139,9 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
       }
       const result = await authApi.finalizeMarketResolution(marketId, {
         confirmed: true,
-        outcome: selectedFinalOutcome,
+        outcome: outcomeToVerify,
         transactionHash,
-        ownerReason: ownerReason.trim()
+        ownerReason: reasonToVerify
       });
       setData(current => current ? { ...current, resolutionCase: result.resolutionCase } : current);
       setNotice(result.message || "Final resolution was verified against the on-chain Factory event.");

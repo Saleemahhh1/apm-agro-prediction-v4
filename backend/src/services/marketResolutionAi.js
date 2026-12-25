@@ -269,6 +269,22 @@ function parseAiResult(answer, knownSourceIds) {
   };
 }
 
+export function enforceRequiredSourceCoverage(result, sourceObservationCounts = []) {
+  const missingSources = sourceObservationCounts
+    .filter(item => !Number.isFinite(Number(item?.count)) || Number(item.count) < 1)
+    .map(item => String(item?.source || "Unknown source"));
+  if (!missingSources.length) return result;
+
+  const explanation = "The published criteria name source(s) that returned no valid matching observations: " +
+    missingSources.join(", ") + ". A conclusive YES or NO cannot be supported.";
+  return {
+    ...result,
+    recommendation: "INCONCLUSIVE",
+    reasoning: (String(result.reasoning || "").slice(0, 9400) + "\n\n" + explanation).slice(0, 10000),
+    uncertainties: [...(Array.isArray(result.uncertainties) ? result.uncertainties : []), explanation].slice(0, 12)
+  };
+}
+
 export async function investigateMarketResolution({ chainMarket, record }) {
   if (typeof openAiProvider !== "function") {
     const error = new Error("The APM AI provider is not configured.");
@@ -326,7 +342,7 @@ export async function investigateMarketResolution({ chainMarket, record }) {
     }
   });
   const knownSourceIds = new Set(approvedData.observations.map(item => item.id));
-  const result = parseAiResult(response?.answer || "", knownSourceIds);
+  const parsedResult = parseAiResult(response?.answer || "", knownSourceIds);\n  const result = enforceRequiredSourceCoverage(parsedResult, approvedData.sourceObservationCounts);
   const storedSources = approvedData.observations.map(item => ({
     name: item.name,
     url: item.url,

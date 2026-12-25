@@ -20,7 +20,7 @@ function isOld(date) {
   return !Number.isFinite(parsed) || Date.now() - parsed > 90 * 24 * 60 * 60 * 1000;
 }
 
-export default function RegionalCommodityPrices({ profile }) {
+export default function RegionalCommodityPrices({ profile, onCreatePrediction }) {
   const [data,setData] = useState(null);
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState("");
@@ -77,7 +77,14 @@ export default function RegionalCommodityPrices({ profile }) {
                   </div>
                   {record ? (
                     <>
-                      <p className="mt-3 text-xl font-extrabold text-apmGold">{formatPrice(record)}</p>
+                      <button type="button" onClick={() => onCreatePrediction?.({
+                        commodity: item.label, market: record.market, observationDate: record.date,
+                        price: record.price, displayPrice: formatPrice(record),
+                        currency: record.displayCurrency || record.currency, unit: record.unit,
+                        location: scope === "country" && record.administrativeArea ? record.administrativeArea + ", " + (profile?.country || "") : (profile?.state && scope === "state" ? profile.state + ", " : "") + (profile?.country || ""),
+                        source: "FAO GIEWS FPMA", sourceUrl: data.sourceUrl, priceType: record.priceType,
+                        scope
+                      })} className="mt-3 block text-left text-xl font-extrabold text-apmGold hover:underline focus:outline-none focus:ring-2 focus:ring-apmGreen/50" aria-label={"Create a prediction using " + item.label + " price"}>{formatPrice(record)}</button>
                       <p className="mt-1 text-[10px] text-white/45">per {record.unit}</p>
                       {record.convertedPrice != null && record.originalCurrency && record.originalCurrency !== record.displayCurrency && <p className="mt-1 text-[10px] text-white/40">Source: {Number(record.originalPrice).toLocaleString(undefined,{maximumFractionDigits:2})} {record.originalCurrency} · FX date: {record.fxDate || "same currency"}</p>}
                       {record.convertedPrice == null && <p className="mt-1 text-[10px] text-apmGold/70">Showing original source currency; conversion quote unavailable.</p>}
@@ -93,7 +100,13 @@ export default function RegionalCommodityPrices({ profile }) {
                       {scopedRecords.slice(1).map((market,index) => (
                         <div key={`${market.market}-${market.date}-${index}`} className="flex items-start justify-between gap-2 text-[10px]">
                           <span className="min-w-0 text-white/50">{market.market} · {market.date}</span>
-                          <span className="shrink-0 font-semibold text-apmGold">{formatPrice(market)}</span>
+                          <button type="button" onClick={() => onCreatePrediction?.({
+                            commodity: item.label, market: market.market, observationDate: market.date,
+                            price: market.price, displayPrice: formatPrice(market),
+                            currency: market.displayCurrency || market.currency, unit: market.unit,
+                            location: profile?.country || "", source: "FAO GIEWS FPMA",
+                            sourceUrl: data.sourceUrl, priceType: market.priceType, scope: "country"
+                          })} className="shrink-0 font-semibold text-apmGold hover:underline">{formatPrice(market)}</button>
                         </div>
                       ))}
                     </div>

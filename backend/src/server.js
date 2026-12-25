@@ -15,6 +15,7 @@ import worldBankCommodityRoutes from "./routes/worldBankCommodities.js";
 import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
 import marketResolutionRoutes from "./routes/marketResolution.js";
+import notificationRoutes from "./routes/notifications.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
 
 const app = express();
@@ -86,6 +87,7 @@ app.use("/api/world-bank/commodities", rateLimit({ windowMs: 60 * 1000, limit: 2
 app.use("/api/futures", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), futuresRoutes);
 app.use("/api/ai", createAiRateLimiter(), aiRoutes);
 app.use("/api/market-resolution", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), marketResolutionRoutes);
+app.use("/api/notifications", rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false }), notificationRoutes);
 
 const authActionLimiter = (windowMs, limit) => rateLimit({
   windowMs,

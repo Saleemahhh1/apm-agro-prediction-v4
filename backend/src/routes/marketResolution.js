@@ -47,6 +47,7 @@ router.get("/:marketAddress", async (req, res, next) => {
       market: {
         chainId: chainMarket.chainId,
         marketAddress: chainMarket.marketAddress,
+        factoryOwner: chainMarket.factoryOwner,
         question: chainMarket.question,
         deadline: chainMarket.deadline,
         resolved: chainMarket.resolved

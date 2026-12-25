@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { authApi } from "../utils/authApi";
 import RegionalCommodityPrices from "./RegionalCommodityPrices";
 import GlobalCommodityPrices from "./GlobalCommodityPrices";
@@ -316,6 +317,8 @@ function ExplorerPanel() {
 }
 
 export default function APMNavigationDashboard({ account, profile, onProfileUpdated, markets = [], onClose, onLogout, initialSearch = "" }) {
+  const navigate = useNavigate();
+  const openCreatePrediction = context => navigate("/create-prediction", { state: { context } });
   const [active, setActive] = useState(null);
   const [query, setQuery] = useState(initialSearch);
   const visibleItems = useMemo(() => ITEMS.filter(item => (item.title + " " + item.description).toLowerCase().includes(query.toLowerCase())), [query]);
@@ -325,8 +328,8 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
 
   const renderFeature = () => {
     if (active === "profile") return <ProfilePanel profile={profile} account={account} onOpenLogout={() => setActive("logout")} />;
-    if (active === "regional") return <><RegionalCommodityPrices profile={profile} /><WorldBankFoodPriceEstimates profile={profile} /></>;
-    if (active === "global") return <><GlobalCommodityPrices /><WorldBankPinkSheet /></>;
+    if (active === "regional") return <><RegionalCommodityPrices profile={profile} onCreatePrediction={openCreatePrediction} /><WorldBankFoodPriceEstimates profile={profile} /></>;
+    if (active === "global") return <><GlobalCommodityPrices onCreatePrediction={openCreatePrediction} /><WorldBankPinkSheet /></>;
     if (active === "futures") return <FuturesMarkets />;
     if (active === "ai") return <AIHelper />;
     if (active === "watchlist") return <WatchlistPanel account={account} profile={profile} markets={markets} />;

@@ -64,6 +64,7 @@ export async function createPasskeyRegistrationOptions({ user, credentials }) {
     rpID,
     userName: user.email,
     userDisplayName: user.fullName || user.email,
+    userID: credentials[0]?.webAuthnUserId ? Buffer.from(credentials[0].webAuthnUserId, "base64url") : undefined,
     attestationType: "none",
     timeout: 60_000,
     authenticatorSelection: {

@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { BrowserProvider } from "ethers";
 import { authApi } from "../utils/authApi";
+import { resolveMarket } from "../utils/contractHelpers";
+import { getActiveWalletProvider } from "../utils/walletProvider";
 
 function dateLabel(value) {
   const date = new Date(value);
@@ -13,6 +16,11 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({ title: "", sourceName: "", url: "", description: "" });
+  const [ownerOutcome, setOwnerOutcome] = useState("");
+  const [ownerReason, setOwnerReason] = useState("");
+  const [rejectReason, setRejectReason] = useState("");
+  const [confirmedFinalReview, setConfirmedFinalReview] = useState(false);
+  const [ownerActionBusy, setOwnerActionBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,8 +53,70 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
     }
   };
 
+
+  const rejectSuggestion = async () => {
+    setOwnerActionBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await authApi.rejectMarketSuggestion(marketId, rejectReason);
+      setRejectReason("");
+      setNotice("The AI suggestion was rejected. Its record and evidence history remain available for a new investigation.");
+      await load();
+    } catch (err) {
+      setError(err?.message || "The AI suggestion could not be rejected.");
+    } finally {
+      setOwnerActionBusy(false);
+    }
+  };
+
+  const finalizeSuggestion = async () => {
+    setOwnerActionBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      if (!confirmedFinalReview) throw new Error("Confirm the final review before resolving the market.");
+      if (!["YES", "NO"].includes(selectedFinalOutcome)) throw new Error("Select YES or NO as the final outcome.");
+      if (selectedFinalOutcome !== latestInvestigation?.recommendation && !ownerReason.trim()) {
+        throw new Error("Provide a reason when the final outcome differs from the AI suggestion.");
+      }
+      if (!market?.factoryOwner) throw new Error("The verified Factory Owner address is unavailable. Refresh the market before continuing.");
+      const injectedProvider = getActiveWalletProvider();
+      if (!injectedProvider) throw new Error("Connect the Factory Owner wallet before finalizing this market.");
+      const browserProvider = new BrowserProvider(injectedProvider);
+      const signer = await browserProvider.getSigner();
+      const signerAddress = await signer.getAddress();
+      if (signerAddress.toLowerCase() !== market.factoryOwner.toLowerCase()) {
+        throw new Error("The connected wallet is not the current on-chain Factory Owner.");
+      }
+
+      const receipt = await resolveMarket(marketId, selectedFinalOutcome);
+      if (!receipt?.hash || receipt.status !== 1) {
+        throw new Error("The V2 Factory resolution transaction was not confirmed.");
+      }
+      const result = await authApi.finalizeMarketResolution(marketId, {
+        confirmed: true,
+        outcome: selectedFinalOutcome,
+        transactionHash: receipt.hash,
+        ownerReason: ownerReason.trim()
+      });
+      setData(current => current ? { ...current, resolutionCase: result.resolutionCase } : current);
+      setNotice(result.message || "Final resolution was verified against the on-chain Factory event.");
+      setConfirmedFinalReview(false);
+    } catch (err) {
+      setError(err?.shortMessage || err?.message || "Final resolution could not be completed.");
+      // If the wallet transaction mined but the API verification was interrupted,
+      // refreshing lets the owner safely retry the receipt verification.
+      await load();
+    } finally {
+      setOwnerActionBusy(false);
+    }
+  };
+
   const market = data?.market;
   const record = data?.resolutionCase;
+  const latestInvestigation = record?.investigations?.[record.investigations.length - 1] || null;
+  const selectedFinalOutcome = ownerOutcome || latestInvestigation?.recommendation || "";
   const deadlineOpen = market?.deadline && Date.now() < new Date(market.deadline).getTime();
   const canSubmit = Boolean(market && !market.resolved && deadlineOpen && record?.status !== "final_resolution");
 
@@ -120,6 +190,61 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
             </form>
           )}
           {!canSubmit && !market.resolved && <p className="mt-5 rounded-xl border border-apmGold/20 bg-apmGold/5 p-3 text-xs text-apmGold">The evidence submission window is closed. New submissions are not accepted after the published deadline.</p>}
+
+
+          {data.isFactoryOwner && record?.status === "under_review" && latestInvestigation &&
+            ["submitted", "resubmitted"].includes(latestInvestigation.status) &&
+            ["YES", "NO"].includes(latestInvestigation.recommendation) && !market.resolved && (
+            <div className="mt-6 rounded-2xl border border-apmGold/30 bg-apmGold/[.045] p-4 sm:p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[.18em] text-apmGold">FACTORY OWNER · FINAL REVIEW</p>
+              <h4 className="mt-1 text-base font-extrabold text-white">Review the AI suggestion</h4>
+              <p className="mt-2 text-xs leading-5 text-white/60">The AI recommendation is advisory only. You must independently verify the published criteria and evidence. Only the on-chain Factory Owner can submit the final YES/NO result, and the V2 contract enforces the market deadline.</p>
+              <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+                <p className="text-[10px] uppercase tracking-wider text-white/45">Latest AI recommendation</p>
+                <p className="mt-1 text-lg font-extrabold text-apmGold">{latestInvestigation.recommendation}</p>
+                <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-white/65">{latestInvestigation.reasoning}</p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["YES", "NO"].map(outcome => (
+                  <button key={outcome} type="button" onClick={() => setOwnerOutcome(outcome)}
+                    className={`rounded-lg border px-4 py-2 text-xs font-bold ${selectedFinalOutcome === outcome ? "border-apmGreen bg-apmGreen text-[#07120c]" : "border-white/15 text-white/70"}`}>
+                    Final outcome: {outcome}
+                  </button>
+                ))}
+              </div>
+              {selectedFinalOutcome !== latestInvestigation.recommendation && (
+                <textarea value={ownerReason} onChange={event => setOwnerReason(event.target.value)} maxLength={2000} rows={3}
+                  placeholder="Explain why the final verified outcome differs from the AI suggestion."
+                  className="mt-3 w-full rounded-xl border border-white/10 bg-[#080d17] px-3 py-3 text-xs text-white outline-none focus:border-apmGold/50" />
+              )}
+              <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-white/70">
+                <input type="checkbox" checked={confirmedFinalReview} onChange={event => setConfirmedFinalReview(event.target.checked)} className="mt-1 accent-emerald-500" />
+                <span>I confirm that the final market outcome has been verified against the published resolution criteria and supporting evidence.</span>
+              </label>
+              <button type="button" onClick={finalizeSuggestion} disabled={ownerActionBusy || !confirmedFinalReview || !selectedFinalOutcome || (selectedFinalOutcome !== latestInvestigation.recommendation && !ownerReason.trim())}
+                className="mt-4 rounded-xl bg-apmGreen px-5 py-3 text-xs font-extrabold text-[#07120c] disabled:cursor-not-allowed disabled:opacity-45">
+                {ownerActionBusy ? "Verifying on-chain…" : "Confirm & Resolve Market"}
+              </button>
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <p className="text-xs font-semibold text-white">Request further investigation</p>
+                <textarea value={rejectReason} onChange={event => setRejectReason(event.target.value)} maxLength={2000} rows={2}
+                  placeholder="Explain what is missing, uncertain or inconsistent in the AI suggestion."
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#080d17] px-3 py-3 text-xs text-white outline-none focus:border-apmGold/50" />
+                <button type="button" onClick={rejectSuggestion} disabled={ownerActionBusy || !rejectReason.trim()}
+                  className="mt-2 rounded-lg border border-apmGold/40 px-4 py-2 text-xs font-semibold text-apmGold disabled:opacity-45">
+                  {ownerActionBusy ? "Saving…" : "Reject suggestion & require new investigation"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {record?.status === "final_resolution" && (
+            <div className="mt-6 rounded-xl border border-apmGreen/25 bg-apmGreen/10 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-apmGreen">FINAL ON-CHAIN RESOLUTION</p>
+              <p className="mt-1 text-lg font-extrabold text-white">{record.finalOutcome}</p>
+              <p className="mt-1 text-xs text-white/55">Verified at {dateLabel(record.finalResolvedAt)} · Resolver: {record.finalResolver}</p>
+            </div>
+          )}
 
           {record?.investigations?.length > 0 && (
             <div className="mt-6 border-t border-white/10 pt-5">

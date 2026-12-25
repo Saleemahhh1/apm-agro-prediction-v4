@@ -83,6 +83,7 @@ export const authApi = {
   submitMarketEvidence: (marketAddress, payload) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/evidence`, { method: "POST", body: JSON.stringify(payload) }),
   rejectMarketSuggestion: (marketAddress, reason) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/reject-suggestion`, { method: "POST", body: JSON.stringify({ reason }) }),
   finalizeMarketResolution: (marketAddress, payload) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/finalize`, { method: "POST", body: JSON.stringify(payload), timeoutMs: 30000 }),
+  verifyTransactionNotification: payload => request("/api/transaction-notifications/verify", { method: "POST", body: JSON.stringify(payload) }),
   getNotifications: () => request("/api/notifications"),
   markNotificationRead: id => request(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" }),
   markAllNotificationsRead: () => request("/api/notifications/read-all", { method: "POST" }),

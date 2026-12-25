@@ -57,7 +57,7 @@ function extractState(text, country) {
 function unsupportedSources(text) {
   const unavailable = [];
   const explicitlyExcluded = source => new RegExp(
-    "(?:\\\\b(?:exclude|excluded|not use|do not use|don't use|without)\\\\b.{0,30}\\\\b" + source + "\\\\b|\\\\b" + source + "\\\\b.{0,30}\\\\b(?:excluded|not used|not approved)\\\\b)",
+    "(?:\\b(?:exclude|excluded|not use|do not use|don't use|without)\\b.{0,30}\\b" + source + "\\b|\\b" + source + "\\b.{0,30}\\b(?:excluded|not used|not approved)\\b)",
     "i"
   ).test(text);
   if (/\bAMIS\b/i.test(text) && !explicitlyExcluded("AMIS")) {

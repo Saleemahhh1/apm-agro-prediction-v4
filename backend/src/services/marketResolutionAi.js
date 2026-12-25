@@ -106,7 +106,12 @@ async function collectApprovedObservations({ criteria, deadline }) {
     throw error;
   }
   if (!sources.length) {
-    const error = new Error("The published criteria must name an approved data source before an AI investigation can run.");
+    const unsupportedMessage = /\\bAMIS\\b/i.test(criteria)
+      ? "AMIS is excluded from APM investigations until written permission is received."
+      : /\\b(WFP|FEWS\\s*NET)\\b/i.test(criteria)
+        ? "The named WFP or FEWS NET source is not yet integrated into the verified APM investigation pipeline. No substitute source was used."
+        : "Name a currently integrated approved source: FAO GIEWS FPMA, World Bank Pink Sheet, or World Bank Real Time Food Prices (RTFP).";
+    const error = new Error(unsupportedMessage);
     error.code = "RESOLUTION_SOURCE_NOT_SPECIFIED";
     error.status = 422;
     throw error;

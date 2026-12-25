@@ -29,6 +29,7 @@ const investigationSchema = new mongoose.Schema({
       reason: { type: String, maxlength: 500 }
     }],
     observationCount: { type: Number, min: 0 },
+    sourceObservationCounts: [{ source: { type: String, maxlength: 120 }, count: { type: Number, min: 0 } }],
     retrievedAt: { type: Date, default: null },
     country: { type: String, maxlength: 80 },
     state: { type: String, maxlength: 100 },

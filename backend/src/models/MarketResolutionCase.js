@@ -12,7 +12,7 @@ const evidenceSchema = new mongoose.Schema({
 const investigationSchema = new mongoose.Schema({
   version: { type: Number, required: true, min: 1 },
   status: { type: String, enum: ["submitted", "rejected", "resubmitted"], required: true },
-  recommendation: { type: String, enum: ["YES", "NO", "REFUND", "INCONCLUSIVE"], required: true },
+  recommendation: { type: String, enum: ["YES", "NO", "INCONCLUSIVE"], required: true },
   reasoning: { type: String, required: true, maxlength: 12000 },
   sources: [{
     name: { type: String, required: true, maxlength: 120 },
@@ -41,7 +41,7 @@ const investigationSchema = new mongoose.Schema({
 const resolutionCaseSchema = new mongoose.Schema({
   chainId: { type: Number, required: true },
   marketAddress: { type: String, required: true, lowercase: true, trim: true },
-  marketQuestion: { type: String, required: true, maxlength: 500 },
+  marketQuestion: { type: String, required: true, maxlength: 4000 },
   deadline: { type: Date, required: true },
   status: {
     type: String,
@@ -66,7 +66,7 @@ const resolutionCaseSchema = new mongoose.Schema({
     details: { type: String, maxlength: 2000 },
     at: { type: Date, required: true, default: Date.now }
   }],
-  finalOutcome: { type: String, enum: ["YES", "NO", "REFUND"], default: null },
+  finalOutcome: { type: String, enum: ["YES", "NO"], default: null },
   finalResolvedAt: { type: Date, default: null },
   finalResolver: { type: String, default: null, lowercase: true }
 }, { timestamps: true });

@@ -127,6 +127,13 @@ export async function verifyFactoryResolutionTransaction({
     error.status = 409;
     throw error;
   }
+  const latestBlock = await activeProvider.getBlockNumber();
+  const confirmations = latestBlock - Number(receipt.blockNumber) + 1;
+  if (confirmations < 2) {
+    const error = new Error("The resolution transaction is mined but has not yet reached the required two block confirmations.");
+    error.status = 409;
+    throw error;
+  }
   if (String(transaction.to || "").toLowerCase() !== factoryAddress.toLowerCase()) {
     const error = new Error("The transaction was not sent to the configured V2 factory.");
     error.status = 409;
@@ -170,6 +177,7 @@ export async function verifyFactoryResolutionTransaction({
   return {
     transactionHash: receipt.hash,
     blockNumber: receipt.blockNumber,
+    confirmations,
     marketAddress: chainMarket.marketAddress,
     factoryAddress: chainMarket.factoryAddress,
     resolver: matchingEvent.resolver,

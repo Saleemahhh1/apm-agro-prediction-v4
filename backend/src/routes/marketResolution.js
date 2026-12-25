@@ -29,7 +29,10 @@ function publicCase(record) {
     investigations: record.investigations,
     auditTrail: record.auditTrail,
     finalOutcome: record.finalOutcome,
-    finalResolvedAt: record.finalResolvedAt
+    finalResolvedAt: record.finalResolvedAt,
+    finalResolver: record.finalResolver,
+    finalTransactionHash: record.finalTransactionHash,
+    finalResolutionBlockNumber: record.finalResolutionBlockNumber
   };
 }
 

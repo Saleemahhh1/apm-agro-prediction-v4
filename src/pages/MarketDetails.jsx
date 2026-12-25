@@ -95,7 +95,7 @@ export default function MarketDetails({ account: connectedAccount }) {
       try {
         await authApi.verifyTransactionNotification({
           transactionHash: receipt?.hash,
-          kind: market?.refundMode ? "refund_claim" : "reward_claim",
+          kind: "position_claim",
           marketAddress: id
         });
       } catch (notificationError) {

@@ -20,7 +20,7 @@ export default function CreateMarket({ onCreated, initialContext = null }) {
       "Location / scope: " + (initialContext.location || initialContext.scope || "Not specified"),
       "Source: " + (initialContext.source || "Not specified"),
       initialContext.sourceUrl ? "Source URL: " + initialContext.sourceUrl : ""
-    ].filter(Boolean).join("\\n") : "";
+    ].filter(Boolean).join("\n") : "";
     const onchainQuestion = [
       form.title.trim(),
       "Resolution criteria: " + form.criteria.trim(),

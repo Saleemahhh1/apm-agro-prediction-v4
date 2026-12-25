@@ -49,6 +49,8 @@ export const authApi = {
   worldBankFoodPriceEstimates: ({ refresh = false } = {}) => request(`/api/world-bank/commodities/food-prices${refresh ? "?refresh=1" : ""}`),
   futuresCatalog: () => request("/api/futures/catalog"),
   askAi: question => request("/api/ai/chat", { method: "POST", body: JSON.stringify({ question }), timeoutMs: 35000 }),
+  getMarketResolution: marketAddress => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}`),
+  submitMarketEvidence: (marketAddress, payload) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/evidence`, { method: "POST", body: JSON.stringify(payload) }),
   getWatchlist: () => request("/api/auth/watchlist"),
   getLeaderboard: () => request("/api/leaderboard"),
   updateWatchlist: items => request("/api/auth/watchlist", { method: "PUT", body: JSON.stringify({ items }) }),

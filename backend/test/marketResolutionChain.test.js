@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isFactoryOwner } from "../src/services/marketResolutionChain.js";
+import { isFactoryOwner, outcomeToWinningChoice, V2_OUTCOME_CHOICES } from "../src/services/marketResolutionChain.js";
 
 test("Factory Owner authorization requires the linked wallet to match on-chain owner", () => {
   assert.equal(isFactoryOwner(
@@ -40,7 +40,6 @@ test("malformed or non-string wallet values fail closed", () => {
   ), false);
 });
 
-import { outcomeToWinningChoice, V2_OUTCOME_CHOICES } from "../src/services/marketResolutionChain.js";
 
 test("V2 resolution outcomes match the deployed contract constants", () => {
   assert.deepEqual(V2_OUTCOME_CHOICES, { YES: 1, NO: 2 });

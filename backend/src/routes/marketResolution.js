@@ -314,7 +314,17 @@ router.post("/:marketAddress/investigate", async (req, res, next) => {
         }
       ).catch(() => {});
     }
-    next(error);
+    const code = typeof error?.code === "string" ? error.code : "RESOLUTION_INVESTIGATION_FAILED";
+    if (code.startsWith("RESOLUTION_") && error?.status >= 400 && error.status < 500) {
+      return res.status(error.status).json({ code, message: error.message });
+    }
+    if (code.startsWith("AI_PROVIDER_")) {
+      return res.status(503).json({
+        code: "AI_SERVICE_UNAVAILABLE",
+        message: "The APM AI investigation service is temporarily unavailable. No market outcome was changed."
+      });
+    }
+    return next(error);
   }
 });
 

@@ -342,7 +342,8 @@ export async function investigateMarketResolution({ chainMarket, record }) {
     }
   });
   const knownSourceIds = new Set(approvedData.observations.map(item => item.id));
-  const parsedResult = parseAiResult(response?.answer || "", knownSourceIds);\n  const result = enforceRequiredSourceCoverage(parsedResult, approvedData.sourceObservationCounts);
+  const parsedResult = parseAiResult(response?.answer || "", knownSourceIds);
+  const result = enforceRequiredSourceCoverage(parsedResult, approvedData.sourceObservationCounts);
   const storedSources = approvedData.observations.map(item => ({
     name: item.name,
     url: item.url,

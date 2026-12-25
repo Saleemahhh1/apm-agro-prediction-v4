@@ -16,6 +16,7 @@ import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
 import marketResolutionRoutes from "./routes/marketResolution.js";
 import notificationRoutes from "./routes/notifications.js";
+import transactionNotificationRoutes from "./routes/transactionNotifications.js";
 import passkeyRoutes from "./routes/passkeys.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
 
@@ -89,6 +90,7 @@ app.use("/api/futures", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHead
 app.use("/api/ai", createAiRateLimiter(), aiRoutes);
 app.use("/api/market-resolution", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), marketResolutionRoutes);
 app.use("/api/notifications", rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false }), notificationRoutes);
+app.use("/api/transaction-notifications", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), transactionNotificationRoutes);
 
 const authActionLimiter = (windowMs, limit) => rateLimit({
   windowMs,

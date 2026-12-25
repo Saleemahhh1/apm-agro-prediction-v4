@@ -325,7 +325,7 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
                 <input type="checkbox" checked={confirmedFinalReview} onChange={event => setConfirmedFinalReview(event.target.checked)} className="mt-1 accent-emerald-500" />
                 <span>I confirm that the final market outcome has been verified against the published resolution criteria and supporting evidence.</span>
               </label>
-              <button type="button" onClick={finalizeSuggestion} disabled={ownerActionBusy || !confirmedFinalReview || !selectedFinalOutcome || (selectedFinalOutcome !== latestInvestigation.recommendation && !ownerReason.trim())}
+              <button type="button" onClick={finalizeSuggestion} disabled={ownerActionBusy || !confirmedFinalReview || !(pendingResolutionOutcome || selectedFinalOutcome) || ((pendingResolutionOutcome || selectedFinalOutcome) !== latestInvestigation.recommendation && !(pendingResolutionOwnerReason || ownerReason.trim()))}
                 className="mt-4 rounded-xl bg-apmGreen px-5 py-3 text-xs font-extrabold text-[#07120c] disabled:cursor-not-allowed disabled:opacity-45">
                 {ownerActionBusy ? "Verifying on-chain…" : "Confirm & Resolve Market"}
               </button>

@@ -14,6 +14,7 @@ import commodityRoutes from "./routes/commodities.js";
 import worldBankCommodityRoutes from "./routes/worldBankCommodities.js";
 import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
+import marketResolutionRoutes from "./routes/marketResolution.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
 
 const app = express();
@@ -84,6 +85,7 @@ app.use("/api/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standard
 app.use("/api/world-bank/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), worldBankCommodityRoutes);
 app.use("/api/futures", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), futuresRoutes);
 app.use("/api/ai", createAiRateLimiter(), aiRoutes);
+app.use("/api/market-resolution", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), marketResolutionRoutes);
 
 const authActionLimiter = (windowMs, limit) => rateLimit({
   windowMs,
@@ -113,6 +115,8 @@ app.use((err, _req, res, _next) => {
     code: typeof err?.code === "string" || typeof err?.code === "number" ? err.code : null
   });
   if (err?.code === 11000) return res.status(409).json({ message: "An account with this email already exists." });
+  if (err?.status && Number.isInteger(err.status) && err.status >= 400 && err.status < 500) return res.status(err.status).json({ message: err.message });
+  if (err?.code === "RESOLUTION_CHAIN_NOT_CONFIGURED") return res.status(503).json({ message: "Market resolution verification is not configured on the server yet." });
   res.status(500).json({ message: err.message === "Unable to send email at this time" ? err.message : "An unexpected server error occurred." });
 });
 

@@ -146,7 +146,7 @@ router.post("/:marketAddress/finalize", async (req, res, next) => {
 
     const notificationRecipients = new Set([
       String(req.user._id),
-      ...existing.evidence.map(item => String(item.submittedBy)).filter(Boolean)
+      ...existing.evidence.map(item => item.submittedBy).filter(Boolean).map(value => String(value))
     ]);
     await Promise.allSettled([...notificationRecipients].map(userId => createNotification({
       userId,

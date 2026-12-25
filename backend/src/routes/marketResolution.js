@@ -80,8 +80,8 @@ router.post("/:marketAddress/finalize", async (req, res, next) => {
     if (!isFactoryOwner(req.user, chainMarket)) {
       return res.status(403).json({ message: "Only the linked on-chain Factory Owner can finalize this market." });
     }
-    if (chainMarket.resolved) {
-      return res.status(409).json({ message: "This market is already resolved on-chain." });
+    if (!chainMarket.resolved) {
+      return res.status(409).json({ message: "The V2 Factory resolution transaction has not finalized this market on-chain yet." });
     }
     if (Date.now() < chainMarket.deadline.getTime()) {
       return res.status(409).json({ message: "The market deadline has not been reached. Final resolution is not available yet." });

@@ -44,7 +44,7 @@ function publicUser(user) {
 
 async function notifySecurity(userId, eventKey, title, message) {
   try {
-    await createNotification({ userId, eventKey, type: "security", title, message, href: "/?section=wallet-security" });
+    await createNotification({ userId, eventKey, type: "security", title, message });
   } catch (error) {
     console.warn("Passkey security notification could not be created:", {
       name: error?.name || "Error",

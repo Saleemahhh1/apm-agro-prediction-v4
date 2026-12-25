@@ -69,3 +69,10 @@ A Keeper is not active merely because its outbox or preflight code exists. If la
 Every incident record should include: incident ID, UTC discovery time, affected service/market/chain, severity, observed evidence, user impact, containment, recovery, transaction references, root cause, corrective action, owner and closure approval.
 
 Never place secrets, passwords, seed phrases, session cookies or raw private user data in incident reports.
+
+
+## 8. Optional biometric authentication
+
+Biometric unlock is optional. If supported, use WebAuthn/passkeys or a platform authenticator; fingerprint/face verification must occur on the user's device. APM must never collect or store biometric images or templates. Store only public-key credential material and necessary metadata. Device/browser support varies, so email/password and account recovery remain available. Device revocation and reauthentication for sensitive actions are required design gates. Biometric unlock must not bypass backend authorization, wallet ownership or on-chain permissions.
+
+**Status:** future requirement; no passkey/WebAuthn implementation was identified in the reviewed V4 authentication files. See [Market Resolution Center and Account Security Policy](market-resolution-center-and-account-security.md).

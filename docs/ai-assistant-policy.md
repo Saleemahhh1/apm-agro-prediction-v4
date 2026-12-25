@@ -61,3 +61,12 @@ Only send data to an AI provider under an approved data-processing and licensing
 ## 7. Implementation status
 
 The backend contains AI Assistant policy/service work, but the existence of a service file or tests does not establish that a production model provider, credentials, safety evaluation, monitoring or owner-review UI is configured. Verify provider configuration and the complete rejection/re-research/approval workflow before describing the assistant as production-ready.
+
+
+## 8. Multi-provider evidence comparison and participant submissions
+
+For each market, AI should examine all relevant, available and legally permitted sources that can support the published resolution criteria. It must preserve provider identity, observation/publication/retrieval dates, geography, currency, unit, frequency and methodology. It must distinguish observed market prices from monthly benchmarks, modelled estimates, forecasts and narrative market reports. FAO GIEWS/FPMA, World Bank Pink Sheet, World Bank RTFP, FEWS NET and WFP are not interchangeable; only use a source when its coverage and methodology fit the specific market. Never present monthly benchmark or modelled data as a daily official settlement. Show provider disagreement rather than hiding it. AMIS remains excluded until written permission is received.
+
+Participants may submit evidence before the published evidence-submission deadline. Submissions are inputs for the Factory Owner's review, not votes and not instructions that automatically trigger another AI run. If the owner rejects a suggestion and requests further research, create a new dossier version and preserve the prior evidence, recommendation and rejection reason. No new evidence submissions are accepted after the published deadline; no further arguments or opinions are accepted after final resolution under the current product decision.
+
+This section specifies policy requirements only; it does not establish that multi-provider orchestration or participant evidence submission is implemented.

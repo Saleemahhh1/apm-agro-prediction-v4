@@ -69,3 +69,14 @@ The V1 Factory owner-only source correction and V4 Factory Owner-only Resolve Pa
 ## 5. Change control
 
 Changes to authority, refund rights, fees, market deadlines, token economics or deployment addresses require a documented decision, contract compatibility review and regression evidence. No policy document alone can change contract behavior.
+
+
+## 6. Evidence submissions and public review
+
+The proposed Market Resolution Center is a public evidence/review surface. Participants may submit supporting evidence before the market's published evidence-submission deadline. This is not voting and does not grant users authority to trigger AI research or resolve a market. The exact deadline-setting rule must be published for each market before submissions open. New submissions close at that deadline.
+
+The public may inspect source evidence, AI reasoning, status changes, rejection reasons and version history. If the Factory Owner rejects an AI suggestion, the case returns for further AI research; the prior dossier remains preserved and the next suggestion is a new version.
+
+Only the Factory Owner may make the final decision and submit the authorized on-chain resolution. The proposed owner confirmation checkbox reads: “I confirm that the final market outcome has been verified against the published resolution criteria and supporting evidence.” The checkbox does not replace on-chain authorization. After verified final resolution, the current product decision closes the process: no further arguments, opinions, evidence submissions or votes are accepted. No appeal/reopening mechanism is approved.
+
+These requirements are documented for audit and future design. They are not a claim that the Market Resolution Center or evidence-submission feature is implemented.

@@ -169,3 +169,10 @@ These links identify the currently documented V4 services; they do not by themse
 
 ---
 Documentation scope: V4 product and repository. Historical V3 references are retained only where explicitly labelled as provenance.
+
+
+## Market Resolution Center and account-security roadmap
+
+The proposed Market Resolution Center, evidence-submission window, public investigation history, owner confirmation checkbox, clickable price-to-prediction flow, real notifications and optional biometric/passkey unlock are specified in [Market Resolution Center and Account Security Policy](docs/market-resolution-center-and-account-security.md).
+
+**Audit status: NOT IMPLEMENTED / NOT VERIFIED.** The current V4 UI still shows Notifications & Alerts as “Coming soon”; the reviewed price cards are not clickable prediction launchers; and the reviewed routes do not contain a separate Create New Prediction dashboard or a passkey/WebAuthn flow. The detailed policy records future requirements only. It does not authorize or claim implementation.

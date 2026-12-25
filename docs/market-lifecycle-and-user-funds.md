@@ -47,3 +47,10 @@ A pause request that is merely queued or submitted is not a confirmed on-chain p
 ## 7. No silent mutation
 
 Do not silently change a market's question, outcome definitions, token, contract, deadline, fee, settlement reference or contract month after creation. Corrections and disputes require an explicit, auditable policy and must not rewrite historical evidence.
+
+
+## 8. Evidence submission and resolution-center policy
+
+The proposed Market Resolution Center allows evidence submissions only before the market's published evidence-submission deadline. The deadline and timezone must be disclosed before submissions open; no new submissions are accepted after it. User submissions are evidence for review, not votes, do not trigger AI investigation and do not grant resolution permission. The Factory Owner alone decides and submits the final on-chain resolution. If an AI recommendation is rejected, further research creates a new dossier version while prior evidence and rejection reasons remain auditable. After verified final resolution, no further arguments, opinions or evidence submissions are accepted under the current product decision.
+
+This is a policy requirement for future work, not a claim of current implementation. See [Market Resolution Center and Account Security Policy](market-resolution-center-and-account-security.md).

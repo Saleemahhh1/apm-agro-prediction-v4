@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import MarketResolutionCase from "../models/MarketResolutionCase.js";
+import User from "../models/User.js";
+import { createNotification } from "../services/notifications.js";
 import { isFactoryOwner, readVerifiedV2Market } from "../services/marketResolutionChain.js";
 
 const router = Router();
@@ -98,6 +100,25 @@ router.post("/:marketAddress/evidence", async (req, res, next) => {
       },
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
     );
+    const latestEvidence = record.evidence[record.evidence.length - 1];
+    try {
+      const ownerAccount = await User.findOne({ walletAddress: chainMarket.factoryOwner }).select("_id");
+      if (ownerAccount && String(ownerAccount._id) !== String(req.user._id)) {
+        await createNotification({
+          userId: ownerAccount._id,
+          eventKey: "market-evidence:" + chainMarket.chainId + ":" + chainMarket.marketAddress + ":" + latestEvidence._id,
+          type: "market_update",
+          title: "New market evidence submitted",
+          message: "A user submitted evidence for: " + chainMarket.question.slice(0, 180),
+          href: "/market/" + chainMarket.marketAddress
+        });
+      }
+    } catch (notificationError) {
+      console.error("Could not create market evidence notification:", {
+        name: notificationError?.name || "Error",
+        code: typeof notificationError?.code === "string" || typeof notificationError?.code === "number" ? notificationError.code : null
+      });
+    }
     return res.status(201).json({ resolutionCase: publicCase(record) });
   } catch (error) { next(error); }
 });

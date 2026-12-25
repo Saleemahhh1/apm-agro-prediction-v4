@@ -7,7 +7,7 @@ function formatPrice(value) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
 
-export default function WorldBankPinkSheet() {
+export default function WorldBankPinkSheet({ onCreatePrediction }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -63,7 +63,13 @@ export default function WorldBankPinkSheet() {
                           <div className="flex items-start justify-between gap-2">
                             <p className="min-w-0 text-xs font-semibold text-white">{record.market}</p>
                             <div className="shrink-0 text-right">
-                              <p className="text-sm font-extrabold text-apmGold">{formatPrice(record.price)}</p>
+                              <button type="button" onClick={() => onCreatePrediction?.({
+                                commodity: item.label, market: record.market, observationDate: record.date,
+                                price: record.price, displayPrice: formatPrice(record.price) + " USD",
+                                currency: "USD", unit: record.unit, location: "Global benchmark",
+                                source: record.source || "World Bank Pink Sheet", sourceUrl: data.sourceUrl,
+                                periodicity: "Monthly", scope: "global"
+                              })} className="text-sm font-extrabold text-apmGold hover:underline">{formatPrice(record.price)} USD</button>
                               <p className="text-[9px] text-white/45">{record.unit}</p>
                             </div>
                           </div>

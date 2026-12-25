@@ -73,7 +73,7 @@ function observation(sourceId, sourceName, sourceUrl, record) {
     name: sourceName,
     url: sourceUrl,
     observationDate: record.date || null,
-    notes: JSON.stringify({
+    details: {
       commodity: record.commodity || record.label || record.product || null,
       market: record.market || null,
       country: record.country || null,
@@ -86,8 +86,8 @@ function observation(sourceId, sourceName, sourceUrl, record) {
       source: record.source || sourceName,
       estimateMethod: record.estimateMethod || null,
       spatiallyInterpolated: record.spatiallyInterpolated ?? null,
-      history: Array.isArray(record.history) ? record.history.slice(-12) : []
-    }).slice(0, 800)
+      history: Array.isArray(record.history) ? record.history.slice(-6) : []
+    }
   };
 }
 
@@ -286,7 +286,7 @@ export async function investigateMarketResolution({ chainMarket, record }) {
     observationDate: item.observationDate ? new Date(item.observationDate) : null,
     notes: JSON.stringify({
       id: item.id,
-      details: item.notes,
+      details: item.details,
       citedByAi: result.supportingSourceIds.includes(item.id)
     }).slice(0, 2000)
   }));

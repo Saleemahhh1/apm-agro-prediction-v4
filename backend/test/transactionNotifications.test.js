@@ -69,3 +69,13 @@ test("position claim accepts either reward or refund event without trusting fron
   assert.equal(result.title, "Refund claimed");
   assert.equal(result.event.args.positionId, 8n);
 });
+
+test("position claim accepts a verified reward event and uses the reward notification copy", () => {
+  const encoded = marketInterface.encodeEventLog(marketInterface.getEvent("RewardClaimed"), [wallet, 9n, 100n, 20n, 10n, 110n]);
+  const result = parseVerifiedTransactionEvent({
+    logs: [{ address: market, topics: encoded.topics, data: encoded.data }],
+    kind: "position_claim", targetAddress: market, walletAddress: wallet
+  });
+  assert.equal(result.title, "Reward claimed");
+  assert.equal(result.event.args.positionId, 9n);
+});

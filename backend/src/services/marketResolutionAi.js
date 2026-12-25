@@ -34,8 +34,9 @@ function escapeRegExp(value) {
 }
 
 function extractCountry(text) {
-  const explicit = text.match(/(?:country|location\s*\/\s*scope)\s*:\s*([^\n;]+)/i)?.[1] || "";
-  const haystack = (explicit + " " + text).toLocaleLowerCase();
+  const explicit = text.match(/(?:country|location(?:\s*\/\s*scope)?)\s*:\s*([^\n;]+)/i)?.[1] || "";
+  if (!explicit) return "";
+  const haystack = explicit.toLocaleLowerCase();
   const names = Object.keys(COUNTRY_ISO3).sort((a, b) => b.length - a.length);
   return names.find(name =>
     new RegExp("(^|[^a-z])" + escapeRegExp(name.toLocaleLowerCase()) + "([^a-z]|$)", "i").test(haystack)
@@ -46,7 +47,7 @@ function extractState(text, country) {
   const explicit = text.match(/(?:state|province|region|administrative area)\s*:\s*([^\n;,]+)/i)?.[1];
   if (explicit) return explicit.trim();
   if (!country) return "";
-  const location = text.match(/Location\s*\/\s*scope\s*:\s*([^\n]+)/i)?.[1] || "";
+  const location = text.match(/Location(?:\s*\/\s*scope)?\s*:\s*([^\n]+)/i)?.[1] || "";
   const parts = location.split(",").map(value => value.trim()).filter(Boolean);
   return parts.length > 1 && parts[parts.length - 1].toLowerCase() === country.toLowerCase()
     ? parts.slice(0, -1).join(", ")

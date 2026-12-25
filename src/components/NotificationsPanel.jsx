@@ -107,6 +107,7 @@ export default function NotificationsPanel() {
       <section className="border-t border-white/10 pt-5">
         <h3 className="text-sm font-bold text-white">Notification preferences</h3>
         <p className="mt-1 text-xs text-white/45">Choose which in-app event categories you want to receive.</p>
+        <p className="mt-1 text-[10px] leading-5 text-white/35">Currently wired: verified market updates and account-security events. Commodity price alerts and transaction confirmations are preference settings only until their live price and on-chain event integrations are completed.</p>
         {preferences && <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {PREFERENCE_FIELDS.map(([key, label]) => (
             <label key={key} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/15 p-3">

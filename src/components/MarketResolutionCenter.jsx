@@ -25,6 +25,14 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
     try { return window.sessionStorage.getItem(`apm-pending-resolution:${marketId}`) || ""; }
     catch { return ""; }
   });
+  const [pendingResolutionOutcome, setPendingResolutionOutcome] = useState(() => {
+    try { return window.sessionStorage.getItem(`apm-pending-resolution-outcome:${marketId}`) || ""; }
+    catch { return ""; }
+  });
+  const [pendingResolutionOwnerReason, setPendingResolutionOwnerReason] = useState(() => {
+    try { return window.sessionStorage.getItem(`apm-pending-resolution-reason:${marketId}`) || ""; }
+    catch { return ""; }
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -119,7 +127,13 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
         }
         transactionHash = receipt.hash;
         setPendingResolutionTxHash(transactionHash);
-        try { window.sessionStorage.setItem(`apm-pending-resolution:${marketId}`, transactionHash); } catch { /* The current page can still retry verification. */ }
+        setPendingResolutionOutcome(selectedFinalOutcome);
+        setPendingResolutionOwnerReason(ownerReason.trim());
+        try {
+          window.sessionStorage.setItem(`apm-pending-resolution:${marketId}`, transactionHash);
+          window.sessionStorage.setItem(`apm-pending-resolution-outcome:${marketId}`, selectedFinalOutcome);
+          window.sessionStorage.setItem(`apm-pending-resolution-reason:${marketId}`, ownerReason.trim());
+        } catch { /* The current page can still retry verification. */ }
       }
       const result = await authApi.finalizeMarketResolution(marketId, {
         confirmed: true,
@@ -131,7 +145,13 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
       setNotice(result.message || "Final resolution was verified against the on-chain Factory event.");
       setConfirmedFinalReview(false);
       setPendingResolutionTxHash("");
-      try { window.sessionStorage.removeItem(`apm-pending-resolution:${marketId}`); } catch { /* Ignore unavailable session storage. */ }
+      setPendingResolutionOutcome("");
+      setPendingResolutionOwnerReason("");
+      try {
+        window.sessionStorage.removeItem(`apm-pending-resolution:${marketId}`);
+        window.sessionStorage.removeItem(`apm-pending-resolution-outcome:${marketId}`);
+        window.sessionStorage.removeItem(`apm-pending-resolution-reason:${marketId}`);
+      } catch { /* Ignore unavailable session storage. */ }
     } catch (err) {
       setError(err?.shortMessage || err?.message || "Final resolution could not be completed.");
       // If the wallet transaction mined but the API verification was interrupted,
@@ -150,18 +170,29 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
     try {
       if (!confirmedFinalReview) throw new Error("Confirm the final review before verifying the on-chain result.");
       if (!pendingResolutionTxHash) throw new Error("No pending resolution transaction is available to verify.");
-      if (!["YES", "NO"].includes(selectedFinalOutcome)) throw new Error("Select the final YES or NO outcome.");
+      const outcomeToVerify = pendingResolutionOutcome || selectedFinalOutcome;
+      const reasonToVerify = pendingResolutionOwnerReason || ownerReason.trim();
+      if (!["YES", "NO"].includes(outcomeToVerify)) throw new Error("The pending transaction outcome is unavailable.");
+      if (outcomeToVerify !== latestInvestigation?.recommendation && !reasonToVerify) {
+        throw new Error("The owner reason for overriding the AI suggestion is unavailable. Do not retry until it can be recovered.");
+      }
       const result = await authApi.finalizeMarketResolution(marketId, {
         confirmed: true,
-        outcome: selectedFinalOutcome,
+        outcome: outcomeToVerify,
         transactionHash: pendingResolutionTxHash,
-        ownerReason: ownerReason.trim()
+        ownerReason: reasonToVerify
       });
       setData(current => current ? { ...current, resolutionCase: result.resolutionCase } : current);
       setNotice(result.message || "The mined Factory resolution was verified.");
       setPendingResolutionTxHash("");
+      setPendingResolutionOutcome("");
+      setPendingResolutionOwnerReason("");
       setConfirmedFinalReview(false);
-      try { window.sessionStorage.removeItem(`apm-pending-resolution:${marketId}`); } catch { /* Ignore unavailable session storage. */ }
+      try {
+        window.sessionStorage.removeItem(`apm-pending-resolution:${marketId}`);
+        window.sessionStorage.removeItem(`apm-pending-resolution-outcome:${marketId}`);
+        window.sessionStorage.removeItem(`apm-pending-resolution-reason:${marketId}`);
+      } catch { /* Ignore unavailable session storage. */ }
     } catch (err) {
       setError(err?.message || "The on-chain resolution receipt could not yet be verified.");
     } finally {
@@ -318,6 +349,7 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
             <div className="mt-6 rounded-xl border border-apmGold/30 bg-apmGold/5 p-4">
               <p className="text-xs font-bold text-apmGold">ON-CHAIN RESULT AWAITING APM VERIFICATION</p>
               <p className="mt-1 break-all text-[10px] text-white/45">Transaction: {pendingResolutionTxHash}</p>
+              <p className="mt-1 text-[10px] text-white/55">Pending Factory outcome: {pendingResolutionOutcome || "Not recovered"}</p>
               <p className="mt-2 text-xs leading-5 text-white/60">The V2 market is resolved on-chain, but APM has not yet recorded the verified receipt. Confirm the review again to retry verification; this will not send another blockchain transaction.</p>
               <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/70">
                 <input type="checkbox" checked={confirmedFinalReview} onChange={event => setConfirmedFinalReview(event.target.checked)} className="mt-1 accent-emerald-500" />

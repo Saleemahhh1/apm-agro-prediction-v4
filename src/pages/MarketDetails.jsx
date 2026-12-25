@@ -8,7 +8,7 @@ import {
 } from "../utils/contractHelpers";
 import { getV2UserPositions, claimV2Position } from "../utils/v2MarketHelpers";
 import StakeModal from "../components/StakeModal";
-import ResolvePanel from "../components/ResolvePanel";
+import MarketResolutionCenter from "../components/MarketResolutionCenter";
 
 export default function MarketDetails({ account: connectedAccount }) {
   const { id } = useParams();
@@ -181,7 +181,7 @@ export default function MarketDetails({ account: connectedAccount }) {
         <p className="text-xs text-white/40 mt-1">Displayed YES/NO percentages are calculated from the current on-chain pools; they are not guaranteed payout odds.</p>
       </div>
 
-      {isAuthorizedResolver && <ResolvePanel marketId={id} status={status} deadline={market.deadline} onResolved={refreshMarket} />}
+      <MarketResolutionCenter marketId={id} version={market.version || 1} />
       {status === "Resolved" && account && market.version !== 2 && (
         <div className="mt-6 rounded-xl border border-apmGold/30 bg-apmGold/5 p-5">
           <h3 className="font-semibold mb-2">{market.refundMode ? "Refund available" : "Winning position?"}</h3>

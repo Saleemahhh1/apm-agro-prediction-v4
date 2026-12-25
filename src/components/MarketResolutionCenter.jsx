@@ -54,6 +54,23 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
   };
 
 
+
+  const startInvestigation = async () => {
+    setOwnerActionBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await authApi.investigateMarketResolution(marketId);
+      setData(current => current ? { ...current, resolutionCase: result.resolutionCase } : current);
+      setNotice(result.message || "AI investigation completed and submitted for Factory Owner review.");
+    } catch (err) {
+      setError(err?.message || "The AI investigation could not be completed.");
+      await load();
+    } finally {
+      setOwnerActionBusy(false);
+    }
+  };
+
   const rejectSuggestion = async () => {
     setOwnerActionBusy(true);
     setError("");
@@ -191,6 +208,20 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
           )}
           {!canSubmit && !market.resolved && <p className="mt-5 rounded-xl border border-apmGold/20 bg-apmGold/5 p-3 text-xs text-apmGold">The evidence submission window is closed. New submissions are not accepted after the published deadline.</p>}
 
+
+
+          {data.isFactoryOwner && !market.resolved &&
+            ["evidence_collection", "further_investigation_required"].includes(record?.status || "evidence_collection") &&
+            Date.now() >= new Date(market.deadline).getTime() && (
+            <div className="mt-6 rounded-xl border border-apmGreen/25 bg-apmGreen/[.045] p-4">
+              <p className="text-xs font-bold text-apmGreen">FACTORY OWNER ACTION</p>
+              <p className="mt-1 text-xs leading-5 text-white/60">The deadline has passed. Start an AI investigation using only the approved data sources named in the published resolution criteria. The AI can recommend YES, NO or INCONCLUSIVE; it cannot resolve the market.</p>
+              <button type="button" onClick={startInvestigation} disabled={ownerActionBusy}
+                className="mt-3 rounded-lg bg-apmGreen px-4 py-2.5 text-xs font-extrabold text-[#07120c] disabled:opacity-45">
+                {ownerActionBusy ? "Investigating…" : record?.status === "further_investigation_required" ? "Start new AI investigation" : "Start AI investigation"}
+              </button>
+            </div>
+          )}
 
           {data.isFactoryOwner && record?.status === "under_review" && latestInvestigation &&
             ["submitted", "resubmitted"].includes(latestInvestigation.status) &&

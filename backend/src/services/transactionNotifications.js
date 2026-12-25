@@ -44,7 +44,8 @@ export function parseVerifiedTransactionEvent({ logs, kind, targetAddress, walle
     market_created: { iface: factoryInterface, name: "MarketCreated", title: "Market created", message: "Your V2 market creation was confirmed on BNB Chain." },
     stake: { iface: marketInterface, name: "BetPlaced", title: "Stake confirmed", message: "Your APM position was confirmed on BNB Chain." },
     reward_claim: { iface: marketInterface, name: "RewardClaimed", title: "Reward claimed", message: "Your APM reward claim was confirmed on BNB Chain." },
-    refund_claim: { iface: marketInterface, name: "RefundClaimed", title: "Refund claimed", message: "Your APM refund claim was confirmed on BNB Chain." }
+    refund_claim: { iface: marketInterface, name: "RefundClaimed", title: "Refund claimed", message: "Your APM refund claim was confirmed on BNB Chain." },
+    position_claim: { iface: marketInterface, names: ["RewardClaimed", "RefundClaimed"] }
   };
   const config = eventConfig[kind];
   if (!config) fail("Unsupported transaction notification type.");
@@ -52,10 +53,15 @@ export function parseVerifiedTransactionEvent({ logs, kind, targetAddress, walle
     if (String(log.address || "").toLowerCase() !== expectedTarget) continue;
     try {
       const parsed = config.iface.parseLog(log);
-      if (parsed?.name !== config.name) continue;
+      if (config.names ? !config.names.includes(parsed?.name) : parsed?.name !== config.name) continue;
       const eventWallet = kind === "market_created" ? parsed.args.creator : parsed.args.user;
       if (String(eventWallet).toLowerCase() !== expectedWallet) continue;
-      return { ...config, event: parsed, eventWallet: String(eventWallet).toLowerCase() };
+      const claimConfig = parsed.name === "RefundClaimed"
+        ? { title: "Refund claimed", message: "Your APM refund claim was confirmed on BNB Chain." }
+        : parsed.name === "RewardClaimed"
+          ? { title: "Reward claimed", message: "Your APM reward claim was confirmed on BNB Chain." }
+          : {};
+      return { ...config, ...claimConfig, event: parsed, eventWallet: String(eventWallet).toLowerCase() };
     } catch {
       // Ignore unrelated logs from the same transaction.
     }

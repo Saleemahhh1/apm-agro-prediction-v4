@@ -56,13 +56,17 @@ function extractState(text, country) {
 
 function unsupportedSources(text) {
   const unavailable = [];
-  if (/\bAMIS\b/i.test(text)) {
+  const explicitlyExcluded = source => new RegExp(
+    "(?:\\\\b(?:exclude|excluded|not use|do not use|don't use|without)\\\\b.{0,30}\\\\b" + source + "\\\\b|\\\\b" + source + "\\\\b.{0,30}\\\\b(?:excluded|not used|not approved)\\\\b)",
+    "i"
+  ).test(text);
+  if (/\bAMIS\b/i.test(text) && !explicitlyExcluded("AMIS")) {
     unavailable.push({ source: "AMIS", reason: "Excluded from APM until written permission is received." });
   }
-  if (/\bWFP\b/i.test(text)) {
+  if (/\bWFP\b/i.test(text) && !explicitlyExcluded("WFP")) {
     unavailable.push({ source: "WFP", reason: "Not yet integrated into the verified APM investigation pipeline." });
   }
-  if (/\bFEWS\s*NET\b/i.test(text)) {
+  if (/\bFEWS\s*NET\b/i.test(text) && !explicitlyExcluded("FEWS\\s*NET")) {
     unavailable.push({ source: "FEWS NET", reason: "Not yet integrated into the verified APM investigation pipeline." });
   }
   return unavailable;

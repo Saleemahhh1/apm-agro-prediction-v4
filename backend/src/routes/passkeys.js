@@ -94,7 +94,7 @@ router.post("/authentication/verify", async (req, res) => {
   try {
     const email = String(req.body?.email || "").trim().toLowerCase();
     const response = req.body?.credential;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !response?.id) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof response?.id !== "string" || response.id.length > 1024) {
       return res.status(400).json({ message: "The passkey response is incomplete." });
     }
     const user = await User.findOne({ email, emailVerifiedAt: { $ne: null } });
@@ -199,14 +199,14 @@ router.post("/registration/verify", async (req, res) => {
   try {
     const response = req.body?.credential;
     const name = String(req.body?.name || "Passkey").trim().slice(0, 80) || "Passkey";
-    if (!response?.id || response.id.length > 1024) return res.status(400).json({ message: "The passkey registration response is incomplete." });
+    if (typeof response?.id !== "string" || response.id.length > 1024) return res.status(400).json({ message: "The passkey registration response is incomplete." });
 
     const challenge = await PasskeyChallenge.findOneAndDelete({
       userId: req.user._id,
       type: "registration",
       expiresAt: { $gt: new Date() }
     });
-    if (!challenge) return res.status(409).json({ message: "The passkey registration challenge expired or was already used. Start again." });
+    if (!challenge || !challenge.webAuthnUserId) return res.status(409).json({ message: "The passkey registration challenge expired or was incomplete. Start again." });
 
     let verification;
     try {

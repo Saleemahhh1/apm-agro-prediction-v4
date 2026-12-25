@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   getMarketById,
   getMarketStatus,
-  getFactoryOwner,
   claimWinnings,
 } from "../utils/contractHelpers";
 import { getV2UserPositions, claimV2Position } from "../utils/v2MarketHelpers";
@@ -15,7 +14,6 @@ export default function MarketDetails({ account: connectedAccount }) {
   const navigate = useNavigate();
   const [market, setMarket] = useState(null);
   const [status, setStatus] = useState("");
-  const [factoryOwner, setFactoryOwner] = useState("");
   const [openStake, setOpenStake] = useState(false);
   const [selectedOutcome, setSelectedOutcome] = useState(null);
   const [refresh, setRefresh] = useState(0);
@@ -33,22 +31,19 @@ export default function MarketDetails({ account: connectedAccount }) {
     setError("");
     setMarket(null);
     setStatus("");
-    setFactoryOwner("");
     setV2Positions([]);
     setPositionsError("");
     setPositionsLoading(false);
 
     const loadMarket = async () => {
       try {
-        const [details, currentStatus, factoryOwner] = await Promise.all([
+        const [details, currentStatus] = await Promise.all([
           getMarketById(id),
           getMarketStatus(id),
-          getFactoryOwner(id),
         ]);
         if (!active) return;
         setMarket(details);
         setStatus(currentStatus);
-        setFactoryOwner(factoryOwner);
         setMarketLoading(false);
 
         if (details.version === 2 && connectedAccount) {

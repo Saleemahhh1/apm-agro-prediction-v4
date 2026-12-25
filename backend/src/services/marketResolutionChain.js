@@ -186,7 +186,10 @@ export function isFactoryOwner(user, market) {
   // database schema normally guarantees these are addresses, but
   // authorization must not rely on that assumption at the route boundary.
   if (typeof walletAddress !== "string" || typeof factoryOwner !== "string") return false;
-  if (!isAddress(walletAddress) || !isAddress(factoryOwner)) return false;
+  // Address casing is not authorization data; validate the 20-byte hex shape,
+  // then compare case-insensitively so valid mixed-case addresses are accepted.
+  const addressPattern = /^0x[a-fA-F0-9]{40}$/;
+  if (!addressPattern.test(walletAddress) || !addressPattern.test(factoryOwner)) return false;
 
   return walletAddress.toLowerCase() === factoryOwner.toLowerCase();
 }

@@ -39,6 +39,7 @@ export async function readVerifiedV2Market(marketAddress) {
   if (!Number.isSafeInteger(expectedChainId) || Number(network.chainId) !== expectedChainId) {
     const error = new Error("Configured BNB RPC is connected to an unexpected network.");
     error.code = "RESOLUTION_CHAIN_MISMATCH";
+    error.status = 503;
     throw error;
   }
   const factory = new Contract(factoryAddress, FACTORY_ABI, provider);

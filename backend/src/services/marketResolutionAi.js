@@ -8,38 +8,44 @@ const RTFP_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_20
 const MAX_SOURCE_RECORDS = 30;
 
 const COMMODITY_MATCHERS = [
-  { id: "rice", match: /\\brice\\b/i },
-  { id: "maize", match: /\\b(maize|corn)\\b/i },
-  { id: "beans", match: /\\b(bean|beans|cowpea|cowpeas|pulse|pulses)\\b/i },
-  { id: "potato", match: /\\b(potato|potatoes)\\b/i },
-  { id: "fertilizer", match: /\\b(fertilizer|urea|dap|tsp|potash)\\b/i }
+  { id: "rice", match: /\brice\b/i },
+  { id: "maize", match: /\b(maize|corn)\b/i },
+  { id: "beans", match: /\b(bean|beans|cowpea|cowpeas|pulse|pulses)\b/i },
+  { id: "potato", match: /\b(potato|potatoes)\b/i },
+  { id: "fertilizer", match: /\b(fertilizer|urea|dap|tsp|potash)\b/i }
 ];
 
 function normalizeQuestion(value) {
-  return String(value || "").replace(/\\\\n/g, "\n").replace(/\\\\r/g, "\r").trim();
+  return String(value || "").replace(/\\n/g, "\n").replace(/\\r/g, "\r").trim();
 }
 
 export function parseMarketResolutionQuestion(value) {
   const question = normalizeQuestion(value);
-  const criteriaMatch = question.match(/Resolution criteria\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*Reference snapshot|$)/i);
+  const criteriaMatch = question.match(/Resolution criteria\s*:\s*([\s\S]*?)(?=\n\s*Reference snapshot|$)/i);
   const criteria = criteriaMatch?.[1]?.trim() || "";
-  const referenceMatch = question.match(/Reference snapshot[\\s\\S]*$/i);
+  const referenceMatch = question.match(/Reference snapshot[\s\S]*$/i);
   const referenceSnapshot = referenceMatch?.[0] || "";
   return { question, criteria, referenceSnapshot };
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+}
+
 function extractCountry(text) {
-  const explicit = text.match(/(?:country|location\\s*\\/\\s*scope)\\s*:\\s*([^\\n;]+)/i)?.[1] || "";
+  const explicit = text.match(/(?:country|location\s*\/\s*scope)\s*:\s*([^\n;]+)/i)?.[1] || "";
   const haystack = (explicit + " " + text).toLocaleLowerCase();
   const names = Object.keys(COUNTRY_ISO3).sort((a, b) => b.length - a.length);
-  return names.find(name => new RegExp("(^|[^a-z])" + name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&").toLocaleLowerCase() + "([^a-z]|$)", "i").test(haystack)) || "";
+  return names.find(name =>
+    new RegExp("(^|[^a-z])" + escapeRegExp(name.toLocaleLowerCase()) + "([^a-z]|$)", "i").test(haystack)
+  ) || "";
 }
 
 function extractState(text, country) {
-  const explicit = text.match(/(?:state|province|region|administrative area)\\s*:\\s*([^\\n;,]+)/i)?.[1];
+  const explicit = text.match(/(?:state|province|region|administrative area)\s*:\s*([^\n;,]+)/i)?.[1];
   if (explicit) return explicit.trim();
   if (!country) return "";
-  const location = text.match(/Location\\s*\\/\\s*scope\\s*:\\s*([^\\n]+)/i)?.[1] || "";
+  const location = text.match(/Location\s*\/\s*scope\s*:\s*([^\n]+)/i)?.[1] || "";
   const parts = location.split(",").map(value => value.trim()).filter(Boolean);
   return parts.length > 1 && parts[parts.length - 1].toLowerCase() === country.toLowerCase()
     ? parts.slice(0, -1).join(", ")
@@ -52,9 +58,11 @@ function selectedCommodities(text) {
 
 function selectedSources(text) {
   const sources = [];
-  if (/FAO|GIEWS|FPMA/i.test(text)) sources.push("FAO GIEWS FPMA");
+  if (/\b(FAO|GIEWS|FPMA)\b/i.test(text)) sources.push("FAO GIEWS FPMA");
   if (/World Bank.{0,30}Pink Sheet|Pink Sheet/i.test(text)) sources.push("World Bank Pink Sheet");
-  if (/World Bank.{0,40}(RTFP|Real Time Food Prices)|\\bRTFP\\b/i.test(text)) sources.push("World Bank Real Time Food Prices (RTFP)");
+  if (/World Bank.{0,40}(RTFP|Real Time Food Prices)|\bRTFP\b/i.test(text)) {
+    sources.push("World Bank Real Time Food Prices (RTFP)");
+  }
   return sources;
 }
 
@@ -81,12 +89,11 @@ function observation(sourceId, sourceName, sourceUrl, record) {
   };
 }
 
-async function collectApprovedObservations({ question, criteria, referenceSnapshot }) {
-  const combined = [question, criteria, referenceSnapshot].join("\n");
-  const sources = selectedSources(combined);
-  const commodities = selectedCommodities(combined);
-  const country = extractCountry(combined);
-  const state = extractState(combined, country);
+async function collectApprovedObservations({ criteria }) {
+  const sources = selectedSources(criteria);
+  const commodities = selectedCommodities(criteria);
+  const country = extractCountry(criteria);
+  const state = extractState(criteria, country);
   const observations = [];
   const unavailable = [];
 
@@ -120,12 +127,10 @@ async function collectApprovedObservations({ question, criteria, referenceSnapsh
         for (const item of data.commodities || []) {
           if (!commodities.includes(item.id)) continue;
           for (const [index, record] of (item.records || []).entries()) {
-            observations.push(observation(
-              "fao-" + item.id + "-" + index,
-              sourceName,
-              FAO_URL,
-              { ...record, commodity: item.label }
-            ));
+            observations.push(observation("fao-" + item.id + "-" + index, sourceName, FAO_URL, {
+              ...record,
+              commodity: item.label
+            }));
           }
         }
       } else if (sourceName === "World Bank Pink Sheet") {
@@ -133,12 +138,11 @@ async function collectApprovedObservations({ question, criteria, referenceSnapsh
         for (const item of data.commodities || []) {
           if (!commodities.includes(item.id)) continue;
           for (const [index, record] of (item.records || []).entries()) {
-            observations.push(observation(
-              "pink-sheet-" + item.id + "-" + index,
-              sourceName,
-              data.sourceUrl || "https://www.worldbank.org/en/research/commodity-markets",
-              { ...record, commodity: item.label }
-            ));
+            observations.push(observation("pink-sheet-" + item.id + "-" + index, sourceName,
+              data.sourceUrl || "https://www.worldbank.org/en/research/commodity-markets", {
+                ...record,
+                commodity: item.label
+              }));
           }
         }
       } else if (sourceName === "World Bank Real Time Food Prices (RTFP)") {
@@ -151,12 +155,11 @@ async function collectApprovedObservations({ question, criteria, referenceSnapsh
           if (!commodities.includes(item.id)) continue;
           const records = state ? (item.records || []) : (item.countrywideRecords || []);
           for (const [index, record] of records.entries()) {
-            observations.push(observation(
-              "rtfp-" + item.id + "-" + index,
-              sourceName,
-              data.sourceUrl || RTFP_URL,
-              { ...record, commodity: item.label }
-            ));
+            observations.push(observation("rtfp-" + item.id + "-" + index, sourceName,
+              data.sourceUrl || RTFP_URL, {
+                ...record,
+                commodity: item.label
+              }));
           }
         }
       }
@@ -205,7 +208,12 @@ function parseAiResult(answer, knownSourceIds) {
     error.status = 502;
     throw error;
   }
-  return { recommendation, reasoning, uncertainties, supportingSourceIds: [...new Set(sourceIds)] };
+  return {
+    recommendation,
+    reasoning,
+    uncertainties,
+    supportingSourceIds: [...new Set(sourceIds)]
+  };
 }
 
 export async function investigateMarketResolution({ chainMarket, record }) {

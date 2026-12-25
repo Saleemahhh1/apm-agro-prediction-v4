@@ -159,8 +159,12 @@ router.get("/", async (req, res) => {
 
 router.post("/registration/options", async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const password = String(req.body?.password || "");
+    const user = await User.findById(req.user._id).select("+passwordHash");
     if (!user || !user.emailVerifiedAt) return res.status(403).json({ message: "Verify your email address before adding a passkey." });
+    if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(403).json({ message: "Confirm your current APM password before adding a passkey." });
+    }
     const credentials = await PasskeyCredential.find({ userId: user._id }).lean();
     const options = await createPasskeyRegistrationOptions({ user, credentials });
     await saveChallenge(user._id, "registration", options.challenge);
@@ -208,7 +212,6 @@ router.post("/registration/verify", async (req, res) => {
       await PasskeyCredential.create({
         userId: req.user._id,
         credentialId: credential.id,
-        webAuthnUserId: verification.registrationInfo.credential.id,
         publicKey: Buffer.from(credential.publicKey),
         counter: credential.counter,
         transports: credential.transports || response.response?.transports || [],

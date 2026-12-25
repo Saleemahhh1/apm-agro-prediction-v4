@@ -127,6 +127,7 @@ app.use((err, _req, res, _next) => {
   if (err?.code === 11000) return res.status(409).json({ message: "An account with this email already exists." });
   if (err?.status && Number.isInteger(err.status) && err.status >= 400 && err.status < 500) return res.status(err.status).json({ message: err.message });
   if (err?.code === "RESOLUTION_CHAIN_NOT_CONFIGURED") return res.status(503).json({ message: "Market resolution verification is not configured on the server yet." });
+  if (err?.code === "TRANSACTION_VERIFICATION_NOT_CONFIGURED") return res.status(503).json({ message: "BNB transaction verification is not configured on the server yet." });
   res.status(500).json({ message: err.message === "Unable to send email at this time" ? err.message : "An unexpected server error occurred." });
 });
 

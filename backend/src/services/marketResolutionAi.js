@@ -5,12 +5,13 @@ import { openAiProvider } from "./openAiProvider.js";
 
 const FAO_URL = "https://www.fao.org/giews/food-prices/price-tool/en/";
 const RTFP_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
-const MAX_SOURCE_RECORDS = 20;
+const MAX_SOURCE_RECORDS = 12;
 
 const COMMODITY_MATCHERS = [
   { id: "rice", match: /\brice\b/i },
   { id: "maize", match: /\b(maize|corn)\b/i },
   { id: "beans", match: /\b(bean|beans|cowpea|cowpeas|pulse|pulses)\b/i },
+  { id: "soybeans", match: /\bsoybeans?\b/i },
   { id: "potato", match: /\b(potato|potatoes)\b/i },
   { id: "fertilizer", match: /\b(fertilizer|urea|dap|tsp|potash)\b/i }
 ];
@@ -38,7 +39,7 @@ function extractCountry(text) {
   const names = Object.keys(COUNTRY_ISO3).sort((a, b) => b.length - a.length);
   return names.find(name =>
     new RegExp("(^|[^a-z])" + escapeRegExp(name.toLocaleLowerCase()) + "([^a-z]|$)", "i").test(haystack)
-  ) || "";
+  ) || names.find(name => new RegExp("(^|[^a-z])" + COUNTRY_ISO3[name] + "([^a-z]|$)", "i").test(haystack)) || "";
 }
 
 function extractState(text, country) {
@@ -84,8 +85,9 @@ function observation(sourceId, sourceName, sourceUrl, record) {
       priceType: record.priceType || null,
       source: record.source || sourceName,
       estimateMethod: record.estimateMethod || null,
-      spatiallyInterpolated: record.spatiallyInterpolated ?? null
-    }).slice(0, 500)
+      spatiallyInterpolated: record.spatiallyInterpolated ?? null,
+      history: Array.isArray(record.history) ? record.history.slice(-12) : []
+    }).slice(0, 800)
   };
 }
 

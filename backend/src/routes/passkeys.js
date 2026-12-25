@@ -5,6 +5,7 @@ import { requireAuth } from "../middleware/requireAuth.js";
 import User from "../models/User.js";
 import PasskeyCredential from "../models/PasskeyCredential.js";
 import PasskeyChallenge from "../models/PasskeyChallenge.js";
+import { createNotification } from "../services/notifications.js";
 import {
   createPasskeyAuthenticationOptions,
   createPasskeyRegistrationOptions,
@@ -38,6 +39,18 @@ function publicUser(user) {
     walletAddress: user.walletAddress || null,
     emailVerified: Boolean(user.emailVerifiedAt)
   };
+}
+
+
+async function notifySecurity(userId, eventKey, title, message) {
+  try {
+    await createNotification({ userId, eventKey, type: "security", title, message, href: "/?section=wallet-security" });
+  } catch (error) {
+    console.warn("Passkey security notification could not be created:", {
+      name: error?.name || "Error",
+      code: typeof error?.code === "string" || typeof error?.code === "number" ? error.code : null
+    });
+  }
 }
 
 async function saveChallenge(userId, type, challenge) {
@@ -112,6 +125,7 @@ router.post("/authentication/verify", async (req, res) => {
     passkey.counter = verification.authenticationInfo.newCounter;
     passkey.lastUsedAt = new Date();
     await passkey.save();
+    await notifySecurity(user._id, "passkey-login:" + passkey._id + ":" + Date.now(), "Passkey sign-in", "Your APM account was signed in using a registered passkey.");
 
     user.lastLoginAt = new Date();
     await user.save();
@@ -208,8 +222,9 @@ router.post("/registration/verify", async (req, res) => {
     }
 
     const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo;
+    let createdPasskey;
     try {
-      await PasskeyCredential.create({
+      createdPasskey = await PasskeyCredential.create({
         userId: req.user._id,
         credentialId: credential.id,
         publicKey: Buffer.from(credential.publicKey),
@@ -226,6 +241,7 @@ router.post("/registration/verify", async (req, res) => {
       throw saveError;
     }
 
+    await notifySecurity(req.user._id, "passkey-added:" + createdPasskey._id, "New passkey added", "A new passkey was added to your APM account.");
     return res.status(201).json({ message: "Passkey added successfully." });
   } catch (error) {
     if (error?.code === "WEBAUTHN_NOT_CONFIGURED") {
@@ -253,6 +269,7 @@ router.delete("/:id", async (req, res) => {
     });
     if (!removed) return res.status(404).json({ message: "Passkey not found for this account." });
     await PasskeyChallenge.deleteMany({ userId: req.user._id, type: "registration" });
+    await notifySecurity(req.user._id, "passkey-revoked:" + removed._id, "Passkey revoked", "A passkey was removed from your APM account.");
     return res.json({ message: "Passkey revoked successfully." });
   } catch {
     return res.status(400).json({ message: "Passkey could not be revoked." });

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { authApi } from "../utils/authApi";
 import RegionalCommodityPrices from "./RegionalCommodityPrices";
 import GlobalCommodityPrices from "./GlobalCommodityPrices";
@@ -7,6 +8,7 @@ import WorldBankFoodPriceEstimates from "./WorldBankFoodPriceEstimates";
 import FuturesMarkets from "./FuturesMarkets";
 import WalletSecurityCenter from "./WalletSecurityCenter";
 import AIHelper from "./aiHelper";
+import NotificationsPanel from "./NotificationsPanel";
 
 function AccountDeletionPanel() {
   const [password, setPassword] = useState("");
@@ -315,6 +317,8 @@ function ExplorerPanel() {
 }
 
 export default function APMNavigationDashboard({ account, profile, onProfileUpdated, markets = [], onClose, onLogout, initialSearch = "" }) {
+  const navigate = useNavigate();
+  const openCreatePrediction = context => navigate("/create-prediction", { state: { context } });
   const [active, setActive] = useState(null);
   const [query, setQuery] = useState(initialSearch);
   const visibleItems = useMemo(() => ITEMS.filter(item => (item.title + " " + item.description).toLowerCase().includes(query.toLowerCase())), [query]);
@@ -324,8 +328,8 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
 
   const renderFeature = () => {
     if (active === "profile") return <ProfilePanel profile={profile} account={account} onOpenLogout={() => setActive("logout")} />;
-    if (active === "regional") return <><RegionalCommodityPrices profile={profile} /><WorldBankFoodPriceEstimates profile={profile} /></>;
-    if (active === "global") return <><GlobalCommodityPrices /><WorldBankPinkSheet /></>;
+    if (active === "regional") return <><RegionalCommodityPrices profile={profile} onCreatePrediction={openCreatePrediction} /><WorldBankFoodPriceEstimates profile={profile} onCreatePrediction={openCreatePrediction} /></>;
+    if (active === "global") return <><GlobalCommodityPrices onCreatePrediction={openCreatePrediction} /><WorldBankPinkSheet onCreatePrediction={openCreatePrediction} /></>;
     if (active === "futures") return <FuturesMarkets />;
     if (active === "ai") return <AIHelper />;
     if (active === "watchlist") return <WatchlistPanel account={account} profile={profile} markets={markets} />;
@@ -333,7 +337,7 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
     if (active === "explorer") return <ExplorerPanel />;
     if (active === "wallet-security") return <WalletSecurityCenter account={account} profile={profile} onProfileUpdated={onProfileUpdated} />;
     if (active === "private") return <><PasswordChangePanel /><AccountDeletionPanel /></>;
-    if (active === "notifications") return <div className="space-y-3"><p className="text-sm leading-6 text-white/55">Notification controls will be enabled after the notification service is connected to the backend.</p>{["Commodity price movements","Prediction market updates","Transaction confirmations","Account security notices"].map(label => <div key={label} className="flex items-center justify-between rounded-xl border border-white/10 p-3"><span className="text-sm text-white/75">{label}</span><span className="rounded-full bg-apmGold/10 px-2.5 py-1 text-[10px] text-apmGold">Coming soon</span></div>)}</div>;
+    if (active === "notifications") return <NotificationsPanel />;
     if (active === "logout") return <LogoutDashboard onConfirm={onLogout} onCancel={() => setActive("profile")} />;
     return null;
   };

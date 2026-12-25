@@ -6,6 +6,7 @@ import GetStartedModal from "./components/GetStartedModal";
 import Home from "./pages/Home";
 import MarketDetails from "./pages/MarketDetails";
 import MarketStatusDashboard from "./pages/MarketStatusDashboard";
+import CreatePredictionDashboard from "./pages/CreatePredictionDashboard";
 import PasswordReset from "./pages/PasswordReset";
 import { auth } from "./utils/Auth";
 import { authApi } from "./utils/authApi";
@@ -105,6 +106,11 @@ export default function App() {
     "Signed in successfully.",
     "walletRecovery"
   );
+  const handlePasskeyLogin = form => withAuthRequest(
+    () => authApi.passkeyLogin(form),
+    "Signed in successfully with your passkey.",
+    "walletRecovery"
+  );
   const handleResendVerification = form => withAuthRequest(
     () => authApi.resendVerification(form),
     "If the account exists and is not yet verified, a new confirmation link will be sent.",
@@ -195,6 +201,7 @@ export default function App() {
         <Route path="/" element={authed ? <Home account={account} navigationOpen={navigationOpen} navigationSearch={navigationSearch} onCloseNavigation={() => setNavigationOpen(false)} onLogout={handleLogout} /> : <Landing onGetStarted={() => { setAuthNotice(""); setAuthView("welcome"); setShowModal(true); }} />} />
         <Route path="/market/:id" element={<MarketDetails account={account} />} />
         <Route path="/markets/:status" element={<MarketStatusDashboard />} />
+        <Route path="/create-prediction" element={<CreatePredictionDashboard />} />
         <Route path="/reset-password" element={<PasswordReset />} />
         <Route path="*" element={<Landing onGetStarted={() => setShowModal(true)} />} />
       </Routes>
@@ -204,6 +211,7 @@ export default function App() {
         onConnectWallet={handleConnectWallet}
         onRegister={handleRegister}
         onLogin={handleLogin}
+        onPasskeyLogin={handlePasskeyLogin}
         onForgotPassword={handleForgotPassword}
         onResendVerification={handleResendVerification}
         busy={authBusy}

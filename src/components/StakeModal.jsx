@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { stakeOnMarket } from "../utils/contractHelpers";
+import { authApi } from "../utils/authApi";
 
 export default function StakeModal({ open, onClose, marketId, outcome, onStake, marketVersion = 1 }) {
   const [amount, setAmount] = useState("");
@@ -13,7 +14,14 @@ export default function StakeModal({ open, onClose, marketId, outcome, onStake, 
 
     setLoading(true);
     try {
-      await stakeOnMarket(marketId, outcome, amount);
+      const receipt = await stakeOnMarket(marketId, outcome, amount);
+      if (marketVersion === 2) {
+        try {
+          await authApi.verifyTransactionNotification({ transactionHash: receipt?.hash, kind: "stake", marketAddress: marketId });
+        } catch (notificationError) {
+          console.warn("Stake was confirmed, but the optional APM notification could not be delivered:", notificationError?.message || notificationError);
+        }
+      }
       setLoading(false);
       onStake();
       onClose();

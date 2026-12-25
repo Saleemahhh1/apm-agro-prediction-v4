@@ -9,7 +9,7 @@ const emptyForm = {
 };
 
 export default function GetStartedModal({
-  open, onClose, onConnectWallet, onRegister, onLogin, onForgotPassword, onResendVerification,
+  open, onClose, onConnectWallet, onRegister, onLogin, onPasskeyLogin, onForgotPassword, onResendVerification,
   busy = false, notice = "", initialView = "welcome", account = null, profile = null, onProfileUpdated, onWalletRecovery
 }) {
   const [view, setView] = useState(initialView);
@@ -149,6 +149,10 @@ export default function GetStartedModal({
               <label className="grid gap-1.5 text-sm text-white/70">Email address<input required type="email" autoComplete="email" value={login.email} onChange={e => setLogin(v => ({ ...v, email: e.target.value }))} className="w-full rounded-xl border border-white/10 bg-[#080d17] px-3.5 py-3 text-sm text-white focus:border-apmGreen/60 focus:outline-none" /></label>
               <label className="grid gap-1.5 text-sm text-white/70">Password<input required type="password" autoComplete="current-password" value={login.password} onChange={e => setLogin(v => ({ ...v, password: e.target.value }))} className="w-full rounded-xl border border-white/10 bg-[#080d17] px-3.5 py-3 text-sm text-white focus:border-apmGreen/60 focus:outline-none" /></label>
               <div className="flex items-center justify-between gap-3"><button type="button" onClick={() => switchView("recovery")} className="text-xs text-apmGold hover:underline">Forgot password?</button><button disabled={busy} className="rounded-xl bg-apmGreen px-6 py-3 text-sm font-bold text-[#07120c] disabled:opacity-60">{busy ? "Signing in…" : "Sign in"}</button></div>
+              <button type="button" disabled={busy || !login.email.trim()} onClick={() => onPasskeyLogin?.({ email: login.email.trim() })}
+                className="w-full rounded-xl border border-apmGreen/35 bg-apmGreen/[.06] px-4 py-3 text-sm font-semibold text-apmGreen hover:bg-apmGreen/10 disabled:cursor-not-allowed disabled:opacity-45">
+                Sign in with passkey
+              </button>
               <button type="button" onClick={() => switchView("walletLogin")} className="w-full rounded-xl border border-apmGold/30 px-4 py-3 text-xs font-semibold text-apmGold hover:bg-apmGold/10">Recover account with linked wallet</button>
               <p className="text-center text-xs text-white/45">New to APM? <button type="button" onClick={() => switchView("register")} className="text-apmGold hover:underline">Create an account</button></p>
               <div className="grid gap-2 border-t border-white/10 pt-3">

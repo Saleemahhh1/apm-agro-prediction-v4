@@ -3,19 +3,18 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   getMarketById,
   getMarketStatus,
-  getFactoryOwner,
   claimWinnings,
 } from "../utils/contractHelpers";
 import { getV2UserPositions, claimV2Position } from "../utils/v2MarketHelpers";
 import StakeModal from "../components/StakeModal";
-import ResolvePanel from "../components/ResolvePanel";
+import MarketResolutionCenter from "../components/MarketResolutionCenter";
+import { authApi } from "../utils/authApi";
 
 export default function MarketDetails({ account: connectedAccount }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [market, setMarket] = useState(null);
   const [status, setStatus] = useState("");
-  const [factoryOwner, setFactoryOwner] = useState("");
   const [openStake, setOpenStake] = useState(false);
   const [selectedOutcome, setSelectedOutcome] = useState(null);
   const [refresh, setRefresh] = useState(0);
@@ -33,22 +32,19 @@ export default function MarketDetails({ account: connectedAccount }) {
     setError("");
     setMarket(null);
     setStatus("");
-    setFactoryOwner("");
     setV2Positions([]);
     setPositionsError("");
     setPositionsLoading(false);
 
     const loadMarket = async () => {
       try {
-        const [details, currentStatus, factoryOwner] = await Promise.all([
+        const [details, currentStatus] = await Promise.all([
           getMarketById(id),
           getMarketStatus(id),
-          getFactoryOwner(id),
         ]);
         if (!active) return;
         setMarket(details);
         setStatus(currentStatus);
-        setFactoryOwner(factoryOwner);
         setMarketLoading(false);
 
         if (details.version === 2 && connectedAccount) {
@@ -95,7 +91,16 @@ export default function MarketDetails({ account: connectedAccount }) {
     if (!connectedAccount) return;
     setClaimingPosition(String(positionId));
     try {
-      await claimV2Position(id, positionId, connectedAccount);
+      const receipt = await claimV2Position(id, positionId, connectedAccount);
+      try {
+        await authApi.verifyTransactionNotification({
+          transactionHash: receipt?.hash,
+          kind: "position_claim",
+          marketAddress: id
+        });
+      } catch (notificationError) {
+        console.warn("Position claim was confirmed, but the optional APM notification could not be delivered:", notificationError?.message || notificationError);
+      }
       alert("Position claim transaction confirmed.");
       refreshMarket();
     } catch (err) {
@@ -124,12 +129,6 @@ export default function MarketDetails({ account: connectedAccount }) {
 
   const account = connectedAccount || "";
   const isOpen = status === "Open" && !market.tradingPaused;
-  const accountKey = account.toLowerCase();
-  // Resolve controls are visible only to the on-chain Factory Owner.
-  // A market creator address never grants resolution authority.
-  const isAuthorizedResolver = Boolean(
-    accountKey && factoryOwner && accountKey === factoryOwner.toLowerCase()
-  );
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto text-white">
@@ -181,7 +180,7 @@ export default function MarketDetails({ account: connectedAccount }) {
         <p className="text-xs text-white/40 mt-1">Displayed YES/NO percentages are calculated from the current on-chain pools; they are not guaranteed payout odds.</p>
       </div>
 
-      {isAuthorizedResolver && <ResolvePanel marketId={id} status={status} deadline={market.deadline} onResolved={refreshMarket} />}
+      <MarketResolutionCenter marketId={id} version={market.version || 1} />
       {status === "Resolved" && account && market.version !== 2 && (
         <div className="mt-6 rounded-xl border border-apmGold/30 bg-apmGold/5 p-5">
           <h3 className="font-semibold mb-2">{market.refundMode ? "Refund available" : "Winning position?"}</h3>

@@ -10,6 +10,9 @@ import { verifyWalletOwnership } from "../utils/walletVerification.js";
 import { revokeSessionToken } from "../utils/sessionRevocation.js";
 import { rollbackIssuedCredential } from "../utils/issuedCredentialRollback.js";
 import { issueWalletLinkChallenge, issueWalletLoginChallenge } from "../utils/walletChallengeIssuance.js";
+import { createNotification } from "../services/notifications.js";
+import PasskeyCredential from "../models/PasskeyCredential.js";
+import PasskeyChallenge from "../models/PasskeyChallenge.js";
 
 const router = Router();
 const cookieName = () => process.env.COOKIE_NAME || "apm_session";
@@ -32,6 +35,18 @@ const publicApiBase = () => {
   return parsed.toString().replace(/\/+$/, "");
 };
 const minutes = (key, fallback) => Math.max(5, Number(process.env[key]) || fallback);
+
+async function notifySecurity(userId, eventKey, title, message) {
+  try {
+    await createNotification({ userId, eventKey, type: "security", title, message });
+  } catch (error) {
+    console.warn("Account security notification could not be created:", {
+      name: error?.name || "Error",
+      code: typeof error?.code === "string" || typeof error?.code === "number" ? error.code : null
+    });
+  }
+}
+
 
 function publicUser(user) {
   return {
@@ -184,6 +199,7 @@ router.post("/login", async (req, res, next) => {
     const token = jwt.sign({ sv: user.sessionVersion || 0 }, process.env.JWT_SECRET, { subject: user.id, expiresIn: "7d", issuer: "apm-agro" });
     user.lastLoginAt = new Date();
     await user.save();
+    await notifySecurity(user._id, "password-login:" + user._id + ":" + Date.now(), "APM account sign-in", "Your APM account was signed in using your password.");
     res.cookie(cookieName(), token, cookieOptions());
     return res.json({ user: publicUser(user) });
   } catch (error) { next(error); }
@@ -375,6 +391,7 @@ router.post("/password-change/confirm", requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: "The verification code expired, was replaced, or has already been used. Request a new code." });
     }
     res.clearCookie(cookieName(), { ...cookieOptions(), maxAge: undefined });
+    await notifySecurity(changedUser._id, "password-changed:" + changedUser._id + ":" + Date.now(), "APM password changed", "The password for your APM account was changed. Existing sessions were signed out.");
     return res.json({ message: "Password changed successfully. Please sign in again with your new password." });
   } catch (error) { next(error); }
 });
@@ -427,6 +444,7 @@ router.post("/wallet-link/verify", requireAuth, async (req, res, next) => {
       { returnDocument: "after", runValidators: true }
     );
     if (!linkedUser) return res.status(400).json({ message: "This wallet verification challenge has already been used or expired. Request a new challenge." });
+    await notifySecurity(linkedUser._id, "wallet-linked:" + linkedUser._id + ":" + Date.now(), "Wallet linked to APM", "A wallet was linked to your APM account.");
     return res.json({ message: "Wallet ownership verified and linked successfully.", user: publicUser(linkedUser) });
   } catch (error) {
     if (error?.code === 11000 && error?.keyPattern?.walletAddress) {
@@ -486,6 +504,7 @@ router.post("/wallet-login/verify", async (req, res, next) => {
       { subject: recoveredUser.id, expiresIn: "7d", issuer: "apm-agro" }
     );
     res.cookie(cookieName(), token, cookieOptions());
+    await notifySecurity(recoveredUser._id, "wallet-login:" + recoveredUser._id + ":" + Date.now(), "APM wallet recovery sign-in", "Your APM account was accessed using its linked wallet.");
     return res.json({ message: "Your APM account has been recovered successfully.", user: publicUser(recoveredUser) });
   } catch (error) { next(error); }
 });
@@ -509,6 +528,13 @@ router.delete("/account", requireAuth, async (req, res, next) => {
     const deletion = await User.deleteOne({ _id: user._id, passwordHash: user.passwordHash });
     if (!deletion.deletedCount) {
       return res.status(409).json({ message: "Your account credentials changed during this request. Sign in again and retry account deletion." });
+    }
+    const credentialCleanup = await Promise.allSettled([
+      PasskeyCredential.deleteMany({ userId: user._id }),
+      PasskeyChallenge.deleteMany({ userId: user._id })
+    ]);
+    if (credentialCleanup.some(result => result.status === "rejected")) {
+      console.error("Passkey records could not all be removed during account deletion.");
     }
     res.clearCookie(cookieName(), { ...cookieOptions(), maxAge: undefined });
     return res.json({ message: "Your APM account data has been deleted. Your blockchain wallet and on-chain assets are not deleted or recoverable by APM." });
@@ -543,6 +569,7 @@ router.delete("/wallet-link", requireAuth, async (req, res, next) => {
     if (!unlinkedUser) {
       return res.status(409).json({ message: "Your account credentials changed during this request. Sign in again and retry wallet unlinking." });
     }
+    await notifySecurity(unlinkedUser._id, "wallet-unlinked:" + unlinkedUser._id + ":" + Date.now(), "Wallet unlinked from APM", "A wallet was unlinked from your APM account.");
     return res.json({ message: "Wallet unlinked from this APM account.", user: publicUser(unlinkedUser) });
   } catch (error) { next(error); }
 });

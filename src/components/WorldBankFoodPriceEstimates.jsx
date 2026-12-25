@@ -21,7 +21,7 @@ function isOld(date) {
   return !Number.isFinite(parsed) || Date.now() - parsed > 90 * 24 * 60 * 60 * 1000;
 }
 
-export default function WorldBankFoodPriceEstimates({ profile }) {
+export default function WorldBankFoodPriceEstimates({ profile, onCreatePrediction }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -92,7 +92,17 @@ export default function WorldBankFoodPriceEstimates({ profile }) {
                                 <p className="mt-0.5 text-[9px] text-white/40">{record.product}</p>
                               </div>
                               <div className="shrink-0 text-right">
-                                <p className="text-sm font-extrabold text-apmGreen">{formatPrice(record)}</p>
+                                <button type="button" onClick={() => onCreatePrediction?.({
+                                  commodity: item.label, market: record.market, observationDate: record.date,
+                                  price: record.convertedPrice != null ? record.convertedPrice : record.price,
+                                  displayPrice: formatPrice(record),
+                                  currency: record.convertedPrice != null ? record.displayCurrency : record.currency,
+                                  unit: record.unit,
+                                  location: [record.state, record.administrativeArea2, profile?.country].filter(Boolean).join(", "),
+                                  source: "World Bank Food Price Estimates", sourceUrl: data.sourceUrl,
+                                  priceType: record.priceType, spatiallyInterpolated: Boolean(record.spatiallyInterpolated),
+                                  scope
+                                })} className="text-sm font-extrabold text-apmGreen hover:underline">{formatPrice(record)}</button>
                                 <p className="text-[9px] text-white/40">per {record.unit}</p>
                               </div>
                             </div>

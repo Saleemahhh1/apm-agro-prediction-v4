@@ -14,6 +14,10 @@ import commodityRoutes from "./routes/commodities.js";
 import worldBankCommodityRoutes from "./routes/worldBankCommodities.js";
 import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
+import marketResolutionRoutes from "./routes/marketResolution.js";
+import notificationRoutes from "./routes/notifications.js";
+import transactionNotificationRoutes from "./routes/transactionNotifications.js";
+import passkeyRoutes from "./routes/passkeys.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
 
 const app = express();
@@ -84,6 +88,9 @@ app.use("/api/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standard
 app.use("/api/world-bank/commodities", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), worldBankCommodityRoutes);
 app.use("/api/futures", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), futuresRoutes);
 app.use("/api/ai", createAiRateLimiter(), aiRoutes);
+app.use("/api/market-resolution", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), marketResolutionRoutes);
+app.use("/api/notifications", rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false }), notificationRoutes);
+app.use("/api/transaction-notifications", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }), transactionNotificationRoutes);
 
 const authActionLimiter = (windowMs, limit) => rateLimit({
   windowMs,
@@ -103,6 +110,11 @@ app.use("/api/auth/wallet-login/challenge", authActionLimiter(15 * 60 * 1000, 5)
 app.use("/api/auth/wallet-login/verify", authActionLimiter(15 * 60 * 1000, 5));
 app.use("/api/auth/wallet-link/challenge", authActionLimiter(15 * 60 * 1000, 5));
 app.use("/api/auth/wallet-link/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/authentication/options", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/authentication/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/registration/options", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/registration/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), passkeyRoutes);
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), authRoutes);
 
 app.use((err, _req, res, _next) => {
@@ -113,6 +125,9 @@ app.use((err, _req, res, _next) => {
     code: typeof err?.code === "string" || typeof err?.code === "number" ? err.code : null
   });
   if (err?.code === 11000) return res.status(409).json({ message: "An account with this email already exists." });
+  if (err?.status && Number.isInteger(err.status) && err.status >= 400 && err.status < 500) return res.status(err.status).json({ message: err.message });
+  if (err?.code === "RESOLUTION_CHAIN_NOT_CONFIGURED") return res.status(503).json({ message: "Market resolution verification is not configured on the server yet." });
+  if (err?.code === "TRANSACTION_VERIFICATION_NOT_CONFIGURED") return res.status(503).json({ message: "BNB transaction verification is not configured on the server yet." });
   res.status(500).json({ message: err.message === "Unable to send email at this time" ? err.message : "An unexpected server error occurred." });
 });
 

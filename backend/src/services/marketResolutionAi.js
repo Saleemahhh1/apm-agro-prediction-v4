@@ -202,9 +202,16 @@ async function collectApprovedObservations({ criteria }) {
     const observedAt = item.observationDate ? Date.parse(item.observationDate) : NaN;
     return Number.isFinite(observedAt) && observedAt <= retrievalTime;
   });
+  const perSourceLimit = Math.max(1, Math.floor(MAX_SOURCE_RECORDS / Math.max(1, sources.length)));
+  const includedObservations = sources.flatMap(source =>
+    eligibleObservations
+      .filter(item => item.name === source)
+      .sort((a, b) => Date.parse(b.observationDate) - Date.parse(a.observationDate))
+      .slice(0, perSourceLimit)
+  ).slice(0, MAX_SOURCE_RECORDS);
   const sourceObservationCounts = sources.map(source => ({
     source,
-    count: eligibleObservations.filter(item => item.name === source).length
+    count: includedObservations.filter(item => item.name === source).length
   }));
   for (const item of sourceObservationCounts) {
     if (item.count === 0 && !unavailable.some(source => source.source === item.source)) {
@@ -223,7 +230,7 @@ async function collectApprovedObservations({ criteria }) {
     requestedSources: sources,
     sourceObservationCounts,
     unavailable,
-    observations: eligibleObservations.slice(0, MAX_SOURCE_RECORDS)
+    observations: includedObservations
   };
 }
 

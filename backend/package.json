@@ -23,7 +23,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.4",
     "ethers": "^6.9.0",
-    "exceljs": "^4.4.0"
+    "exceljs": "^4.4.0",
+    "@simplewebauthn/server": "13.3.3"
   },
   "overrides": {
     "ws": "^8.23.0"

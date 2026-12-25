@@ -1,0 +1,69 @@
+import { Contract, JsonRpcProvider, isAddress } from "ethers";
+
+const FACTORY_ABI = [
+  "function owner() view returns (address)"
+];
+const MARKET_ABI = [
+  "function factory() view returns (address)",
+  "function question() view returns (string)",
+  "function deadline() view returns (uint256)",
+  "function resolved() view returns (bool)"
+];
+
+let provider;
+function getConfig() {
+  const rpcUrl = String(process.env.BNB_RPC_URL || "").trim();
+  const factoryAddress = String(
+    process.env.MARKET_FACTORY_V2_ADDRESS ||
+    process.env.VITE_MARKET_FACTORY_V2_ADDRESS ||
+    ""
+  ).trim();
+  if (!rpcUrl || !isAddress(factoryAddress)) {
+    const error = new Error("Market resolution chain verification is not configured.");
+    error.code = "RESOLUTION_CHAIN_NOT_CONFIGURED";
+    throw error;
+  }
+  return { rpcUrl, factoryAddress };
+}
+
+export async function readVerifiedV2Market(marketAddress) {
+  if (!isAddress(String(marketAddress || ""))) {
+    const error = new Error("A valid market contract address is required.");
+    error.status = 400;
+    throw error;
+  }
+  const { rpcUrl, factoryAddress } = getConfig();
+  if (!provider) provider = new JsonRpcProvider(rpcUrl);
+  const network = await provider.getNetwork();
+  const factory = new Contract(factoryAddress, FACTORY_ABI, provider);
+  const market = new Contract(marketAddress, MARKET_ABI, provider);
+  const [factoryOwner, registeredFactory, question, deadlineRaw, resolved] = await Promise.all([
+    factory.owner(),
+    market.factory(),
+    market.question(),
+    market.deadline(),
+    market.resolved()
+  ]);
+  if (String(registeredFactory).toLowerCase() !== factoryAddress.toLowerCase()) {
+    const error = new Error("This market is not registered with the configured V2 factory.");
+    error.status = 404;
+    throw error;
+  }
+  return {
+    chainId: Number(network.chainId),
+    marketAddress: String(marketAddress).toLowerCase(),
+    factoryAddress: factoryAddress.toLowerCase(),
+    factoryOwner: String(factoryOwner).toLowerCase(),
+    question,
+    deadline: new Date(Number(deadlineRaw) * 1000),
+    resolved: Boolean(resolved)
+  };
+}
+
+export function isFactoryOwner(user, market) {
+  return Boolean(
+    user?.walletAddress &&
+    market?.factoryOwner &&
+    user.walletAddress.toLowerCase() === market.factoryOwner.toLowerCase()
+  );
+}

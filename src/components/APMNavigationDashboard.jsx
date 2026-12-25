@@ -329,7 +329,7 @@ export default function APMNavigationDashboard({ account, profile, onProfileUpda
   const renderFeature = () => {
     if (active === "profile") return <ProfilePanel profile={profile} account={account} onOpenLogout={() => setActive("logout")} />;
     if (active === "regional") return <><RegionalCommodityPrices profile={profile} onCreatePrediction={openCreatePrediction} /><WorldBankFoodPriceEstimates profile={profile} /></>;
-    if (active === "global") return <><GlobalCommodityPrices onCreatePrediction={openCreatePrediction} /><WorldBankPinkSheet /></>;
+    if (active === "global") return <><GlobalCommodityPrices onCreatePrediction={openCreatePrediction} /><WorldBankPinkSheet onCreatePrediction={openCreatePrediction} /></>;
     if (active === "futures") return <FuturesMarkets />;
     if (active === "ai") return <AIHelper />;
     if (active === "watchlist") return <WatchlistPanel account={account} profile={profile} markets={markets} />;

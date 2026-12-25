@@ -106,6 +106,11 @@ export default function App() {
     "Signed in successfully.",
     "walletRecovery"
   );
+  const handlePasskeyLogin = form => withAuthRequest(
+    () => authApi.passkeyLogin(form),
+    "Signed in successfully with your passkey.",
+    "walletRecovery"
+  );
   const handleResendVerification = form => withAuthRequest(
     () => authApi.resendVerification(form),
     "If the account exists and is not yet verified, a new confirmation link will be sent.",
@@ -206,6 +211,7 @@ export default function App() {
         onConnectWallet={handleConnectWallet}
         onRegister={handleRegister}
         onLogin={handleLogin}
+        onPasskeyLogin={handlePasskeyLogin}
         onForgotPassword={handleForgotPassword}
         onResendVerification={handleResendVerification}
         busy={authBusy}

@@ -13,7 +13,7 @@ const COMMODITY_MATCHERS = [
   { id: "beans", match: /\b(bean|beans|cowpea|cowpeas|pulse|pulses)\b/i },
   { id: "soybeans", match: /\bsoybeans?\b/i },
   { id: "potato", match: /\b(potato|potatoes)\b/i },
-  { id: "fertilizer", match: /\b(fertilizer|urea|dap|tsp|potash)\b/i }
+  { id: "fertilizer", match: /\b(fertilizer|urea|dap|tsp|potash|potassium chloride|muriate of potash)\b/i }
 ];
 
 function normalizeQuestion(value) {

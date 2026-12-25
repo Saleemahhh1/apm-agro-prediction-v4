@@ -50,6 +50,7 @@ export const authApi = {
   futuresCatalog: () => request("/api/futures/catalog"),
   askAi: question => request("/api/ai/chat", { method: "POST", body: JSON.stringify({ question }), timeoutMs: 35000 }),
   getMarketResolution: marketAddress => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}`),
+  investigateMarketResolution: marketAddress => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/investigate`, { method: "POST" }),
   submitMarketEvidence: (marketAddress, payload) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/evidence`, { method: "POST", body: JSON.stringify(payload) }),
   rejectMarketSuggestion: (marketAddress, reason) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/reject-suggestion`, { method: "POST", body: JSON.stringify({ reason }) }),
   finalizeMarketResolution: (marketAddress, payload) => request(`/api/market-resolution/${encodeURIComponent(marketAddress)}/finalize`, { method: "POST", body: JSON.stringify(payload) }),

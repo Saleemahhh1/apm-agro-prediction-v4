@@ -334,6 +334,12 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
               <p className="text-[10px] font-bold uppercase tracking-wider text-apmGreen">FINAL ON-CHAIN RESOLUTION</p>
               <p className="mt-1 text-lg font-extrabold text-white">{record.finalOutcome}</p>
               <p className="mt-1 text-xs text-white/55">Verified at {dateLabel(record.finalResolvedAt)} · Resolver: {record.finalResolver}</p>
+              {record.finalTransactionHash && (
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px]">
+                  <a href={record.chainId === 97 ? `https://testnet.bscscan.com/tx/${record.finalTransactionHash}` : `https://bscscan.com/tx/${record.finalTransactionHash}`} target="_blank" rel="noreferrer" className="font-semibold text-apmGreen underline underline-offset-2">View verified transaction</a>
+                  <span className="text-white/35">Block {record.finalResolutionBlockNumber}</span>
+                </div>
+              )}
             </div>
           )}
 

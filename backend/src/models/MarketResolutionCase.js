@@ -20,6 +20,19 @@ const investigationSchema = new mongoose.Schema({
     observationDate: { type: Date, default: null },
     notes: { type: String, maxlength: 2000 }
   }],
+  uncertainties: [{ type: String, trim: true, maxlength: 1000 }],
+  supportingSourceIds: [{ type: String, trim: true, maxlength: 120 }],
+  sourceAudit: {
+    requestedSources: [{ type: String, maxlength: 120 }],
+    unavailableSources: [{
+      source: { type: String, maxlength: 120 },
+      reason: { type: String, maxlength: 500 }
+    }],
+    observationCount: { type: Number, min: 0 },
+    country: { type: String, maxlength: 80 },
+    state: { type: String, maxlength: 100 },
+    commodities: [{ type: String, maxlength: 40 }]
+  },
   createdAt: { type: Date, required: true, default: Date.now },
   rejectedAt: { type: Date, default: null },
   rejectionReason: { type: String, default: null, maxlength: 2000 }

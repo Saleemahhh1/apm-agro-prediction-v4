@@ -21,7 +21,7 @@ test("accepts a V2 stake event emitted by the expected market for the linked wal
     logs: [{ address: market, topics: encoded.topics, data: encoded.data }],
     kind: "stake", targetAddress: market, walletAddress: wallet
   });
-  assert.equal(result.name, "Stake confirmed");
+  assert.equal(result.title, "Stake confirmed");
   assert.equal(result.event.args.positionId, 7n);
 });
 
@@ -47,7 +47,7 @@ test("accepts MarketCreated only when the factory event creator is the linked wa
     logs: [{ address: factory, topics: encoded.topics, data: encoded.data }],
     kind: "market_created", targetAddress: factory, walletAddress: wallet
   });
-  assert.equal(result.name, "Market created");
+  assert.equal(result.title, "Market created");
   assert.equal(result.event.args.marketAddress.toLowerCase(), market.toLowerCase());
 });
 
@@ -66,6 +66,6 @@ test("position claim accepts either reward or refund event without trusting fron
     logs: [{ address: market, topics: encoded.topics, data: encoded.data }],
     kind: "position_claim", targetAddress: market, walletAddress: wallet
   });
-  assert.equal(result.name, "Refund claimed");
+  assert.equal(result.title, "Refund claimed");
   assert.equal(result.event.args.positionId, 8n);
 });

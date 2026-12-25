@@ -1,3 +1,5 @@
+import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 
 async function request(path, options = {}) {
@@ -43,6 +45,33 @@ export const authApi = {
   walletLoginChallenge: address => request("/api/auth/wallet-login/challenge", { method: "POST", body: JSON.stringify({ address }) }),
   walletLoginVerify: payload => request("/api/auth/wallet-login/verify", { method: "POST", body: JSON.stringify(payload) }),
   walletUnlink: payload => request("/api/auth/wallet-link", { method: "DELETE", body: JSON.stringify(payload) }),
+  listPasskeys: () => request("/api/auth/passkeys"),
+  registerPasskey: async ({ password, name }) => {
+    const options = await request("/api/auth/passkeys/registration/options", {
+      method: "POST",
+      body: JSON.stringify({ password })
+    });
+    const credential = await startRegistration({ optionsJSON: options });
+    return request("/api/auth/passkeys/registration/verify", {
+      method: "POST",
+      body: JSON.stringify({ credential, name })
+    });
+  },
+  revokePasskey: (id, password) => request(`/api/auth/passkeys/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    body: JSON.stringify({ password })
+  }),
+  passkeyLogin: async ({ email }) => {
+    const options = await request("/api/auth/passkeys/authentication/options", {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+    const credential = await startAuthentication({ optionsJSON: options });
+    return request("/api/auth/passkeys/authentication/verify", {
+      method: "POST",
+      body: JSON.stringify({ email, credential })
+    });
+  },
   regionalCommodityPrices: ({ refresh = false } = {}) => request(`/api/commodities/regional${refresh ? "?refresh=1" : ""}`),
   globalCommodityPrices: ({ refresh = false } = {}) => request(`/api/commodities/global${refresh ? "?refresh=1" : ""}`),
   worldBankPinkSheetPrices: ({ refresh = false } = {}) => request(`/api/world-bank/commodities/pink-sheet${refresh ? "?refresh=1" : ""}`),

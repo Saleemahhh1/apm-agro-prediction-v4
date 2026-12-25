@@ -59,3 +59,13 @@ test("rejects unsupported event kinds and malformed addresses", () => {
     logs: [], kind: "stake", targetAddress: "bad", walletAddress: wallet
   }), /invalid/);
 });
+
+test("position claim accepts either reward or refund event without trusting frontend classification", () => {
+  const encoded = marketInterface.encodeEventLog(marketInterface.getEvent("RefundClaimed"), [wallet, 8n, 100n]);
+  const result = parseVerifiedTransactionEvent({
+    logs: [{ address: market, topics: encoded.topics, data: encoded.data }],
+    kind: "position_claim", targetAddress: market, walletAddress: wallet
+  });
+  assert.equal(result.name, "Refund claimed");
+  assert.equal(result.event.args.positionId, 8n);
+});

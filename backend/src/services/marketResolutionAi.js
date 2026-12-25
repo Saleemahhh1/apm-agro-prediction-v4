@@ -5,7 +5,7 @@ import { openAiProvider } from "./openAiProvider.js";
 
 const FAO_URL = "https://www.fao.org/giews/food-prices/price-tool/en/";
 const RTFP_URL = "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP_v02_M";
-const MAX_SOURCE_RECORDS = 30;
+const MAX_SOURCE_RECORDS = 20;
 
 const COMMODITY_MATCHERS = [
   { id: "rice", match: /\brice\b/i },
@@ -85,7 +85,7 @@ function observation(sourceId, sourceName, sourceUrl, record) {
       source: record.source || sourceName,
       estimateMethod: record.estimateMethod || null,
       spatiallyInterpolated: record.spatiallyInterpolated ?? null
-    }).slice(0, 2000)
+    }).slice(0, 500)
   };
 }
 
@@ -208,7 +208,8 @@ function parseAiResult(answer, knownSourceIds) {
     : [];
   if (!["YES", "NO", "INCONCLUSIVE"].includes(recommendation) ||
       !reasoning || reasoning.length > 10000 ||
-      sourceIds.some(id => !knownSourceIds.has(id))) {
+      sourceIds.some(id => !knownSourceIds.has(id)) ||
+      (["YES", "NO"].includes(recommendation) && sourceIds.length === 0)) {
     const error = new Error("The AI provider returned an invalid or unsupported investigation result.");
     error.code = "RESOLUTION_AI_INVALID_RESULT";
     error.status = 502;

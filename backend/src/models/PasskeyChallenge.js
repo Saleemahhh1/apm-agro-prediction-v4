@@ -4,6 +4,7 @@ const passkeyChallengeSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   type: { type: String, enum: ["registration", "authentication"], required: true },
   challenge: { type: String, required: true, maxlength: 256 },
+  webAuthnUserId: { type: String, default: null, maxlength: 128 },
   expiresAt: { type: Date, required: true }
 }, { timestamps: true });
 

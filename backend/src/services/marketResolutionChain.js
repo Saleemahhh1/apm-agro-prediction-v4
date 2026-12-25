@@ -35,6 +35,12 @@ export async function readVerifiedV2Market(marketAddress) {
   const { rpcUrl, factoryAddress } = getConfig();
   if (!provider) provider = new JsonRpcProvider(rpcUrl);
   const network = await provider.getNetwork();
+  const expectedChainId = Number(process.env.BNB_CHAIN_ID || 97);
+  if (!Number.isSafeInteger(expectedChainId) || Number(network.chainId) !== expectedChainId) {
+    const error = new Error("Configured BNB RPC is connected to an unexpected network.");
+    error.code = "RESOLUTION_CHAIN_MISMATCH";
+    throw error;
+  }
   const factory = new Contract(factoryAddress, FACTORY_ABI, provider);
   const market = new Contract(marketAddress, MARKET_ABI, provider);
   const [factoryOwner, registeredFactory, question, deadlineRaw, resolved] = await Promise.all([

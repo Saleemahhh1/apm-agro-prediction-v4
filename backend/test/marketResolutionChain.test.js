@@ -39,3 +39,20 @@ test("malformed or non-string wallet values fail closed", () => {
     { factoryOwner: null }
   ), false);
 });
+
+import { outcomeToWinningChoice, V2_OUTCOME_CHOICES } from "../src/services/marketResolutionChain.js";
+
+test("V2 resolution outcomes match the deployed contract constants", () => {
+  assert.deepEqual(V2_OUTCOME_CHOICES, { YES: 1, NO: 2 });
+  assert.equal(outcomeToWinningChoice("YES"), 1);
+  assert.equal(outcomeToWinningChoice("NO"), 2);
+});
+
+test("V2 resolution rejects unsupported outcomes such as REFUND", () => {
+  assert.throws(() => outcomeToWinningChoice("REFUND"), {
+    message: "A V2 resolution outcome must be YES or NO."
+  });
+  assert.throws(() => outcomeToWinningChoice("INCONCLUSIVE"), {
+    message: "A V2 resolution outcome must be YES or NO."
+  });
+});

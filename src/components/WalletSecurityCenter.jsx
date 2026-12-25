@@ -143,7 +143,7 @@ export default function WalletSecurityCenter({ account, profile, onProfileUpdate
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-apmGreen">Optional passkeys</p>
-            <p className="mt-1 max-w-2xl text-[11px] leading-5 text-white/55">Use your device's passkey to sign in. Your device may ask for a fingerprint, face scan or device PIN. APM does not receive or store biometric images or templates; password sign-in remains available.</p>
+            <p className="mt-1 max-w-2xl text-[11px] leading-5 text-white/55">Use your device's passkey to sign in. Your device may ask for a fingerprint, face scan or device PIN. APM does not receive or store biometric images or templates; password sign-in remains available. Passkey setup also requires the APM domain to be configured for HTTPS WebAuthn by the backend.</p>
           </div>
           <button type="button" onClick={loadPasskeys} disabled={passkeysLoading || !profile?.email} className="rounded-lg border border-apmGreen/25 px-3 py-1.5 text-[10px] font-semibold text-apmGreen disabled:opacity-40">{passkeysLoading ? "Loading…" : "Refresh passkeys"}</button>
         </div>

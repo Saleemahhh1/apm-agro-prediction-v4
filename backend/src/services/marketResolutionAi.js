@@ -54,6 +54,20 @@ function extractState(text, country) {
     : "";
 }
 
+function unsupportedSources(text) {
+  const unavailable = unsupportedSources(criteria);
+  if (/\bAMIS\b/i.test(text)) {
+    unavailable.push({ source: "AMIS", reason: "Excluded from APM until written permission is received." });
+  }
+  if (/\bWFP\b/i.test(text)) {
+    unavailable.push({ source: "WFP", reason: "Not yet integrated into the verified APM investigation pipeline." });
+  }
+  if (/\bFEWS\s*NET\b/i.test(text)) {
+    unavailable.push({ source: "FEWS NET", reason: "Not yet integrated into the verified APM investigation pipeline." });
+  }
+  return unavailable;
+}
+
 function selectedCommodities(text) {
   return COMMODITY_MATCHERS.filter(item => item.match.test(text)).map(item => item.id);
 }

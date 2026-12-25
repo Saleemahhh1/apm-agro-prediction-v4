@@ -11,6 +11,8 @@ import { revokeSessionToken } from "../utils/sessionRevocation.js";
 import { rollbackIssuedCredential } from "../utils/issuedCredentialRollback.js";
 import { issueWalletLinkChallenge, issueWalletLoginChallenge } from "../utils/walletChallengeIssuance.js";
 import { createNotification } from "../services/notifications.js";
+import PasskeyCredential from "../models/PasskeyCredential.js";
+import PasskeyChallenge from "../models/PasskeyChallenge.js";
 
 const router = Router();
 const cookieName = () => process.env.COOKIE_NAME || "apm_session";
@@ -526,6 +528,13 @@ router.delete("/account", requireAuth, async (req, res, next) => {
     const deletion = await User.deleteOne({ _id: user._id, passwordHash: user.passwordHash });
     if (!deletion.deletedCount) {
       return res.status(409).json({ message: "Your account credentials changed during this request. Sign in again and retry account deletion." });
+    }
+    const credentialCleanup = await Promise.allSettled([
+      PasskeyCredential.deleteMany({ userId: user._id }),
+      PasskeyChallenge.deleteMany({ userId: user._id })
+    ]);
+    if (credentialCleanup.some(result => result.status === "rejected")) {
+      console.error("Passkey records could not all be removed during account deletion.");
     }
     res.clearCookie(cookieName(), { ...cookieOptions(), maxAge: undefined });
     return res.json({ message: "Your APM account data has been deleted. Your blockchain wallet and on-chain assets are not deleted or recoverable by APM." });

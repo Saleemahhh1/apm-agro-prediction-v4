@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import Notification from "../src/models/Notification.js";
 import NotificationPreference from "../src/models/NotificationPreference.js";
 
-test("notification schema restricts event types and stores same-origin paths only at service boundary", () => {
+test("notification schema restricts event types and validates notification records", () => {
   const user = new mongoose.Types.ObjectId();
   const valid = new Notification({
     user,
@@ -22,7 +22,7 @@ test("notification schema restricts event types and stores same-origin paths onl
     type: "unknown",
     title: "Bad",
     message: "Bad event",
-    href: "https://example.com"
+    href: "/market/0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   });
   const error = invalid.validateSync();
   assert.ok(error?.errors?.type);

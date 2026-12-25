@@ -53,10 +53,10 @@ async function notifySecurity(userId, eventKey, title, message) {
   }
 }
 
-async function saveChallenge(userId, type, challenge) {
+async function saveChallenge(userId, type, challenge, webAuthnUserId = null) {
   return PasskeyChallenge.findOneAndUpdate(
     { userId, type },
-    { $set: { challenge, expiresAt: challengeExpiry() } },
+    { $set: { challenge, expiresAt: challengeExpiry(), webAuthnUserId } },
     { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
   );
 }
@@ -181,7 +181,7 @@ router.post("/registration/options", async (req, res) => {
     }
     const credentials = await PasskeyCredential.find({ userId: user._id }).lean();
     const options = await createPasskeyRegistrationOptions({ user, credentials });
-    await saveChallenge(user._id, "registration", options.challenge);
+    await saveChallenge(user._id, "registration", options.challenge, options.user?.id || null);
     return res.json(options);
   } catch (error) {
     if (error?.code === "WEBAUTHN_NOT_CONFIGURED") {
@@ -199,7 +199,7 @@ router.post("/registration/verify", async (req, res) => {
   try {
     const response = req.body?.credential;
     const name = String(req.body?.name || "Passkey").trim().slice(0, 80) || "Passkey";
-    if (!response?.id) return res.status(400).json({ message: "The passkey registration response is incomplete." });
+    if (!response?.id || response.id.length > 1024) return res.status(400).json({ message: "The passkey registration response is incomplete." });
 
     const challenge = await PasskeyChallenge.findOneAndDelete({
       userId: req.user._id,
@@ -227,6 +227,7 @@ router.post("/registration/verify", async (req, res) => {
       createdPasskey = await PasskeyCredential.create({
         userId: req.user._id,
         credentialId: credential.id,
+        webAuthnUserId: challenge.webAuthnUserId,
         publicKey: Buffer.from(credential.publicKey),
         counter: credential.counter,
         transports: credential.transports || response.response?.transports || [],

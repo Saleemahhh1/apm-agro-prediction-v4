@@ -16,6 +16,7 @@ import futuresRoutes from "./routes/futures.js";
 import aiRoutes from "./routes/ai.js";
 import marketResolutionRoutes from "./routes/marketResolution.js";
 import notificationRoutes from "./routes/notifications.js";
+import passkeyRoutes from "./routes/passkeys.js";
 import { startLeaderboardIndexer } from "./services/leaderboardIndexer.js";
 
 const app = express();
@@ -107,6 +108,11 @@ app.use("/api/auth/wallet-login/challenge", authActionLimiter(15 * 60 * 1000, 5)
 app.use("/api/auth/wallet-login/verify", authActionLimiter(15 * 60 * 1000, 5));
 app.use("/api/auth/wallet-link/challenge", authActionLimiter(15 * 60 * 1000, 5));
 app.use("/api/auth/wallet-link/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/authentication/options", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/authentication/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/registration/options", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys/registration/verify", authActionLimiter(15 * 60 * 1000, 5));
+app.use("/api/auth/passkeys", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), passkeyRoutes);
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), authRoutes);
 
 app.use((err, _req, res, _next) => {

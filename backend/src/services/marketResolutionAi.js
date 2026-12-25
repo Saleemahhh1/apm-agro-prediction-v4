@@ -89,7 +89,7 @@ function observation(sourceId, sourceName, sourceUrl, record) {
   };
 }
 
-async function collectApprovedObservations({ criteria }) {
+async function collectApprovedObservations({ criteria, deadline }) {
   const sources = selectedSources(criteria);
   const commodities = selectedCommodities(criteria);
   const country = extractCountry(criteria);
@@ -166,10 +166,16 @@ async function collectApprovedObservations({ criteria }) {
     } catch (error) {
       unavailable.push({
         source: sourceName,
-        reason: error?.code || error?.message || "Provider request failed."
+        reason: String(error?.code || error?.message || "Provider request failed.").slice(0, 500)
       });
     }
   }
+
+  const deadlineTime = new Date(deadline).getTime();
+  const eligibleObservations = observations.filter(item => {
+    const observedAt = item.observationDate ? Date.parse(item.observationDate) : NaN;
+    return Number.isFinite(observedAt) && Number.isFinite(deadlineTime) && observedAt <= deadlineTime;
+  });
 
   return {
     criteria,
@@ -178,7 +184,7 @@ async function collectApprovedObservations({ criteria }) {
     commodities,
     requestedSources: sources,
     unavailable,
-    observations: observations.slice(0, MAX_SOURCE_RECORDS)
+    observations: eligibleObservations.slice(0, MAX_SOURCE_RECORDS)
   };
 }
 
@@ -224,7 +230,7 @@ export async function investigateMarketResolution({ chainMarket, record }) {
     throw error;
   }
   const parsedQuestion = parseMarketResolutionQuestion(chainMarket.question);
-  const approvedData = await collectApprovedObservations(parsedQuestion);
+  const approvedData = await collectApprovedObservations({ ...parsedQuestion, deadline: chainMarket.deadline });
   if (!approvedData.observations.length) {
     const error = new Error("No verified observations from the data sources named in the published criteria are currently available. No AI suggestion was generated.");
     error.code = "RESOLUTION_NO_APPROVED_OBSERVATIONS";

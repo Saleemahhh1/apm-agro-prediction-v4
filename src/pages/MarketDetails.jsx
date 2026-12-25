@@ -8,6 +8,7 @@ import {
 import { getV2UserPositions, claimV2Position } from "../utils/v2MarketHelpers";
 import StakeModal from "../components/StakeModal";
 import MarketResolutionCenter from "../components/MarketResolutionCenter";
+import { authApi } from "../utils/authApi";
 
 export default function MarketDetails({ account: connectedAccount }) {
   const { id } = useParams();
@@ -90,7 +91,16 @@ export default function MarketDetails({ account: connectedAccount }) {
     if (!connectedAccount) return;
     setClaimingPosition(String(positionId));
     try {
-      await claimV2Position(id, positionId, connectedAccount);
+      const receipt = await claimV2Position(id, positionId, connectedAccount);
+      try {
+        await authApi.verifyTransactionNotification({
+          transactionHash: receipt?.hash,
+          kind: market?.refundMode ? "refund_claim" : "reward_claim",
+          marketAddress: id
+        });
+      } catch (notificationError) {
+        console.warn("Position claim was confirmed, but the optional APM notification could not be delivered:", notificationError?.message || notificationError);
+      }
       alert("Position claim transaction confirmed.");
       refreshMarket();
     } catch (err) {

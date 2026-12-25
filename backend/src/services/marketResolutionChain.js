@@ -68,9 +68,14 @@ export async function readVerifiedV2Market(marketAddress) {
 }
 
 export function isFactoryOwner(user, market) {
-  return Boolean(
-    user?.walletAddress &&
-    market?.factoryOwner &&
-    user.walletAddress.toLowerCase() === market.factoryOwner.toLowerCase()
-  );
+  const walletAddress = user?.walletAddress;
+  const factoryOwner = market?.factoryOwner;
+
+  // Fail closed for missing, non-string, or malformed wallet values. The
+  // database schema normally guarantees these are addresses, but authorization
+  // must not rely on that assumption at the route boundary.
+  if (typeof walletAddress !== "string" || typeof factoryOwner !== "string") return false;
+  if (!isAddress(walletAddress) || !isAddress(factoryOwner)) return false;
+
+  return walletAddress.toLowerCase() === factoryOwner.toLowerCase();
 }

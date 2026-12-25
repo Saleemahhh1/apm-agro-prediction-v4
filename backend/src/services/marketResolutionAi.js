@@ -295,6 +295,7 @@ export async function investigateMarketResolution({ chainMarket, record }) {
       requestedSources: approvedData.requestedSources,
       unavailableSources: approvedData.unavailable,
       observationCount: approvedData.observations.length,
+      retrievedAt: new Date().toISOString(),
       country: approvedData.country,
       state: approvedData.state,
       commodities: approvedData.commodities

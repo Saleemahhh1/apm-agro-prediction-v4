@@ -124,12 +124,6 @@ export default function MarketDetails({ account: connectedAccount }) {
 
   const account = connectedAccount || "";
   const isOpen = status === "Open" && !market.tradingPaused;
-  const accountKey = account.toLowerCase();
-  // Resolve controls are visible only to the on-chain Factory Owner.
-  // A market creator address never grants resolution authority.
-  const isAuthorizedResolver = Boolean(
-    accountKey && factoryOwner && accountKey === factoryOwner.toLowerCase()
-  );
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto text-white">

@@ -70,7 +70,9 @@ const resolutionCaseSchema = new mongoose.Schema({
   }],
   finalOutcome: { type: String, enum: ["YES", "NO"], default: null },
   finalResolvedAt: { type: Date, default: null },
-  finalResolver: { type: String, default: null, lowercase: true }
+  finalResolver: { type: String, default: null, lowercase: true },
+  finalTransactionHash: { type: String, default: null, match: /^0x[a-fA-F0-9]{64}$/ },
+  finalResolutionBlockNumber: { type: Number, default: null, min: 0 }
 }, { timestamps: true });
 
 resolutionCaseSchema.index({ chainId: 1, marketAddress: 1 }, { unique: true });

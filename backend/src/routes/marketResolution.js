@@ -335,6 +335,9 @@ router.post("/:marketAddress/investigate", async (req, res, next) => {
     if (code.startsWith("RESOLUTION_") && error?.status >= 400 && error.status < 500) {
       return res.status(error.status).json({ code, message: error.message });
     }
+    if (code.startsWith("RESOLUTION_AI_") && error?.status === 502) {
+      return res.status(502).json({ code, message: "The AI provider returned an invalid investigation response. No suggestion or market outcome was saved." });
+    }
     if (code.startsWith("AI_PROVIDER_")) {
       return res.status(503).json({
         code: "AI_SERVICE_UNAVAILABLE",

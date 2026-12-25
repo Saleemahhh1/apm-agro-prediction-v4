@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { createMarket } from "../utils/contractHelpers";
+import { authApi } from "../utils/authApi";
 
 export default function CreateMarket({ onCreated, initialContext = null }) {
   const [form, setForm] = useState({ title: "", criteria: "", description: "", deadline: "" });
@@ -30,7 +31,12 @@ export default function CreateMarket({ onCreated, initialContext = null }) {
 
     setLoading(true);
     try {
-      await createMarket({ question: onchainQuestion, deadline });
+      const receipt = await createMarket({ question: onchainQuestion, deadline });
+      try {
+        await authApi.verifyTransactionNotification({ transactionHash: receipt?.hash, kind: "market_created" });
+      } catch (notificationError) {
+        console.warn("Market creation was confirmed, but the optional APM notification could not be delivered:", notificationError?.message || notificationError);
+      }
       alert("Market created successfully on-chain.");
       setForm({ title: "", criteria: "", description: "", deadline: "" });
       onCreated?.();

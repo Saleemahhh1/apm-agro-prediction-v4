@@ -316,7 +316,7 @@ export default function MarketResolutionCenter({ marketId, version = 2 }) {
 
           {data.isFactoryOwner && market.resolved && record?.status === "under_review" && pendingResolutionTxHash && (
             <div className="mt-6 rounded-xl border border-apmGold/30 bg-apmGold/5 p-4">
-              <p className="text-xs font-bold text-apmGold">ON-CHAIN RESULT AWAITING AP M VERIFICATION</p>
+              <p className="text-xs font-bold text-apmGold">ON-CHAIN RESULT AWAITING APM VERIFICATION</p>
               <p className="mt-1 break-all text-[10px] text-white/45">Transaction: {pendingResolutionTxHash}</p>
               <p className="mt-2 text-xs leading-5 text-white/60">The V2 market is resolved on-chain, but APM has not yet recorded the verified receipt. Confirm the review again to retry verification; this will not send another blockchain transaction.</p>
               <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/70">

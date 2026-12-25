@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BrowserProvider, getAddress } from "ethers";
 import { authApi } from "../utils/authApi";
 import { getActiveWalletProvider } from "../utils/walletProvider";
@@ -8,6 +8,62 @@ export default function WalletSecurityCenter({ account, profile, onProfileUpdate
   const [unlinkPassword, setUnlinkPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [passkeys, setPasskeys] = useState([]);
+  const [passkeysLoading, setPasskeysLoading] = useState(false);
+  const [passkeyPassword, setPasskeyPassword] = useState("");
+  const [passkeyName, setPasskeyName] = useState("");
+
+
+  useEffect(() => {
+    let active = true;
+    if (!profile?.email) {
+      setPasskeys([]);
+      return () => { active = false; };
+    }
+    setPasskeysLoading(true);
+    authApi.listPasskeys()
+      .then(result => { if (active) setPasskeys(result.passkeys || []); })
+      .catch(err => { if (active) setError(err?.message || "Passkey list could not be loaded."); })
+      .finally(() => { if (active) setPasskeysLoading(false); });
+    return () => { active = false; };
+  }, [profile?.id, profile?.email]);
+
+  const loadPasskeys = async () => {
+    setPasskeysLoading(true);
+    try {
+      const result = await authApi.listPasskeys();
+      setPasskeys(result.passkeys || []);
+    } catch (err) {
+      setError(err?.message || "Passkeys could not be loaded.");
+    } finally {
+      setPasskeysLoading(false);
+    }
+  };
+
+  const addPasskey = async () => {
+    setBusy(true); setNotice(""); setError("");
+    try {
+      const result = await authApi.registerPasskey({ password: passkeyPassword, name: passkeyName || "APM passkey" });
+      setPasskeyPassword("");
+      setPasskeyName("");
+      setNotice(result.message || "Passkey added.");
+      await loadPasskeys();
+    } catch (err) {
+      setError(err?.message || "Passkey registration could not be completed.");
+    } finally { setBusy(false); }
+  };
+
+  const revokePasskey = async id => {
+    setBusy(true); setNotice(""); setError("");
+    try {
+      const result = await authApi.revokePasskey(id, passkeyPassword);
+      setPasskeyPassword("");
+      setNotice(result.message || "Passkey revoked.");
+      await loadPasskeys();
+    } catch (err) {
+      setError(err?.message || "Passkey could not be revoked.");
+    } finally { setBusy(false); }
+  };
 
   const linkWallet = async () => {
     setBusy(true); setNotice(""); setError("");
@@ -81,6 +137,40 @@ export default function WalletSecurityCenter({ account, profile, onProfileUpdate
             <li>• Email password recovery restores your APM login, not access to wallet funds.</li>
           </ul>
         </div>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-apmGreen/20 bg-apmGreen/[.04] p-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-apmGreen">Optional passkeys</p>
+            <p className="mt-1 max-w-2xl text-[11px] leading-5 text-white/55">Use your device's passkey to sign in. Your device may ask for a fingerprint, face scan or device PIN. APM does not receive or store biometric images or templates; password sign-in remains available.</p>
+          </div>
+          <button type="button" onClick={loadPasskeys} disabled={passkeysLoading || !profile?.email} className="rounded-lg border border-apmGreen/25 px-3 py-1.5 text-[10px] font-semibold text-apmGreen disabled:opacity-40">{passkeysLoading ? "Loading…" : "Refresh passkeys"}</button>
+        </div>
+        {passkeysLoading && <p className="mt-3 text-[11px] text-white/45">Loading registered passkeys…</p>}
+        {!passkeysLoading && profile?.email && passkeys.length === 0 && <p className="mt-3 text-[11px] text-white/45">No passkeys are registered to this account.</p>}
+        {passkeys.length > 0 && (
+          <div className="mt-3 space-y-2">
+            {passkeys.map(item => (
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/15 p-3">
+                <div>
+                  <p className="text-xs font-semibold text-white">{item.name}</p>
+                  <p className="mt-1 text-[10px] text-white/45">{item.deviceType === "multiDevice" ? "Synced passkey" : "Device-bound passkey"} · {item.backedUp ? "Backed up" : "Not backed up"}</p>
+                  <p className="mt-1 text-[10px] text-white/35">Added {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "date unavailable"}{item.lastUsedAt ? ` · Last used ${new Date(item.lastUsedAt).toLocaleDateString()}` : ""}</p>
+                </div>
+                <button type="button" disabled={busy || !passkeyPassword} onClick={() => revokePasskey(item.id)} className="rounded-lg border border-red-400/25 px-3 py-2 text-[10px] font-semibold text-red-200 disabled:opacity-40">Revoke</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {profile?.email && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input value={passkeyName} onChange={event => setPasskeyName(event.target.value)} maxLength={80} placeholder="Passkey name (optional)" className="min-w-0 rounded-lg border border-white/10 bg-[#080d17] px-3 py-2 text-xs text-white placeholder:text-white/30" />
+            <input type="password" autoComplete="current-password" value={passkeyPassword} onChange={event => setPasskeyPassword(event.target.value)} placeholder="Confirm APM password" className="min-w-0 rounded-lg border border-white/10 bg-[#080d17] px-3 py-2 text-xs text-white placeholder:text-white/30" />
+            <button type="button" disabled={busy || !passkeyPassword} onClick={addPasskey} className="rounded-lg bg-apmGreen px-4 py-2 text-xs font-bold text-[#07120c] disabled:opacity-40">{busy ? "Working…" : "Add passkey"}</button>
+          </div>
+        )}
+        {!profile?.email && <p className="mt-3 text-[11px] text-white/45">Sign in with your verified APM email account to manage passkeys.</p>}
       </div>
       {notice && <p role="status" className="mt-3 rounded-lg border border-apmGreen/25 bg-apmGreen/10 px-3 py-2 text-xs text-green-100">{notice}</p>}
       {error && <p role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-500/10 px-3 py-2 text-xs text-red-100">{error}</p>}

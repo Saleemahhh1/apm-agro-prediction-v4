@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useState} from "react";
 import {authApi} from "../utils/authApi";
 import PriceHistorySparkline from "./PriceHistorySparkline";
 
-export default function GlobalCommodityPrices(){
+export default function GlobalCommodityPrices({onCreatePrediction}){
   const [data,setData]=useState(null);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
@@ -36,7 +36,13 @@ export default function GlobalCommodityPrices(){
               <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-white">{item.label}</h3><span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${records.length?"bg-apmGold/10 text-apmGold":"bg-white/5 text-white/40"}`}>{records.length? `${records.length} markets`:"No feed"}</span></div>
               {records.length? <div className="mt-3 space-y-3">
                 {records.map((record,index)=><div key={`${record.countryCode||record.country}-${record.market}-${record.date}-${index}`} className={index?"border-t border-white/10 pt-3":""}>
-                  <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{record.market}</p><p className="mt-0.5 text-[10px] text-white/45">{record.country}</p></div><div className="shrink-0 text-right"><p className="text-sm font-extrabold text-apmGold">{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(record.priceUSD)}</p><p className="text-[9px] text-white/40">per {record.unit}</p></div></div>
+                  <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{record.market}</p><p className="mt-0.5 text-[10px] text-white/45">{record.country}</p></div><div className="shrink-0 text-right"><button type="button" onClick={() => onCreatePrediction?.({
+                    commodity: item.label, market: record.market, observationDate: record.date,
+                    price: record.priceUSD, displayPrice: new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(record.priceUSD),
+                    currency: "USD", unit: record.unit, location: record.country,
+                    source: record.source || "FAO GIEWS FPMA", sourceUrl: data.sourceUrl,
+                    periodicity: record.periodicity, scope: "global"
+                  })} className="text-sm font-extrabold text-apmGold hover:underline">{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(record.priceUSD)}</button><p className="text-[9px] text-white/40">per {record.unit}</p></div></div>
                   <PriceHistorySparkline history={record.history} valueKey="priceUSD" stroke="#c9a64b" />
                   <p className="mt-1 text-[9px] text-white/40">{record.date} · {record.periodicity} · {record.source}</p>
                 </div>)}

@@ -102,7 +102,7 @@ export default function WorldBankFoodPriceEstimates({ profile, onCreatePredictio
                                   source: "World Bank Food Price Estimates", sourceUrl: data.sourceUrl,
                                   priceType: record.priceType, spatiallyInterpolated: Boolean(record.spatiallyInterpolated),
                                   scope
-                                })} className="text-sm font-extrabold text-apmGreen hover:underline">{formatPrice(record)}</button>
+                                })} title="Use this estimate to create a prediction" aria-label={"Create a prediction using " + item.label + " estimate"} className="cursor-pointer rounded px-1 text-sm font-extrabold text-apmGreen underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apmGreen/60">{formatPrice(record)}</button>
                                 <p className="text-[9px] text-white/40">per {record.unit}</p>
                               </div>
                             </div>

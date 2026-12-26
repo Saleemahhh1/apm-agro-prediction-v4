@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { parseMarketQuestion } from "../utils/marketQuestion";
 
 export default function MarketCard({ market }) {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ export default function MarketCard({ market }) {
         {market.version === 2 && Number.isFinite(market.participantCount) && <span className="text-[10px] text-white/45">{market.participantCount} participants</span>}
       </div>
 
-      <h2 className="text-xl font-bold mb-2">{market.question}</h2>
+      <h2 className="break-words text-xl font-bold mb-2">{parseMarketQuestion(market.question).title || "Untitled prediction market"}</h2>
       <p className="text-white/60 mb-4 truncate">{market.description}</p>
 
       {/* Outcome & Prices */}

@@ -7,7 +7,7 @@ import LiquidityLockerABI from "../contract/LiquidityLocker.json";
 import VestingManagerABI from "../contract/VestingManager.json";
 import { getActiveWalletProvider, assertActiveWallet } from "./walletProvider";
 import { normalizeMarketStatus } from "./marketStatus";
-import { isV2Market, readV2Market, getV2Markets, createV2Market, stakeOnV2Market, resolveV2Market, getV2UserPositions } from "./v2MarketHelpers";
+import { getV2Factory, isV2Market, readV2Market, getV2Markets, createV2Market, stakeOnV2Market, resolveV2Market, getV2UserPositions } from "./v2MarketHelpers";
 
 const addresses = {
   factory: import.meta.env.VITE_MARKET_FACTORY_ADDRESS || import.meta.env.VITE_MARKET_FACTORY,

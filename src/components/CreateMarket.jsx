@@ -25,8 +25,8 @@ export default function CreateMarket({ onCreated, initialContext = null }) {
     const onchainQuestion = [
       form.title.trim(),
       "Resolution criteria: " + form.criteria.trim(),
-      contextLines ? "Reference snapshot (context only; not a guaranteed live quote):\\n" + contextLines : ""
-    ].filter(Boolean).join("\\n\\n");
+      contextLines ? "Reference snapshot (context only; not a guaranteed live quote):\n" + contextLines : ""
+    ].filter(Boolean).join("\n\n");
     if (onchainQuestion.length > 4000) return alert("The question, criteria and reference context are too long. Shorten them before creating the market.");
 
     setLoading(true);

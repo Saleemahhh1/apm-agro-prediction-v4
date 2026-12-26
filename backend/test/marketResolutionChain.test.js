@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isFactoryOwner, outcomeToWinningChoice, V2_OUTCOME_CHOICES } from "../src/services/marketResolutionChain.js";
+import { getMarketResolutionConfig, isFactoryRegisteredMarket, isFactoryOwner, outcomeToWinningChoice, V2_OUTCOME_CHOICES } from "../src/services/marketResolutionChain.js";
 
 test("Factory Owner authorization requires the linked wallet to match on-chain owner", () => {
   assert.equal(isFactoryOwner(
@@ -54,4 +54,36 @@ test("V2 resolution rejects unsupported outcomes such as REFUND", () => {
   assert.throws(() => outcomeToWinningChoice("INCONCLUSIVE"), {
     message: "A V2 resolution outcome must be YES or NO."
   });
+});
+
+test("market resolution config requires a valid RPC, V2 factory and chain ID", () => {
+  assert.deepEqual(getMarketResolutionConfig({
+    BNB_RPC_URL: "https://bsc-testnet-dataseed.bnbchain.org",
+    MARKET_FACTORY_V2_ADDRESS: "0x217b70C466fbb5Ba8d845ff72a974c55077855D3",
+    BNB_CHAIN_ID: "97"
+  }), {
+    rpcUrl: "https://bsc-testnet-dataseed.bnbchain.org",
+    factoryAddress: "0x217b70C466fbb5Ba8d845ff72a974c55077855D3",
+    expectedChainId: 97
+  });
+  assert.throws(() => getMarketResolutionConfig({}), {
+    code: "RESOLUTION_CHAIN_NOT_CONFIGURED"
+  });
+  assert.throws(() => getMarketResolutionConfig({
+    BNB_RPC_URL: "not-a-url",
+    MARKET_FACTORY_V2_ADDRESS: "0x217b70C466fbb5Ba8d845ff72a974c55077855D3"
+  }), { code: "RESOLUTION_CHAIN_NOT_CONFIGURED" });
+  assert.throws(() => getMarketResolutionConfig({
+    BNB_RPC_URL: "https://bsc-testnet-dataseed.bnbchain.org",
+    MARKET_FACTORY_V2_ADDRESS: "not-an-address",
+    BNB_CHAIN_ID: "97"
+  }), { code: "RESOLUTION_CHAIN_NOT_CONFIGURED" });
+});
+
+test("market resolution requires the market to be listed by the configured factory", () => {
+  const market = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  assert.equal(isFactoryRegisteredMarket(market, [market]), true);
+  assert.equal(isFactoryRegisteredMarket(market, ["0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]), false);
+  assert.equal(isFactoryRegisteredMarket(market, []), false);
+  assert.equal(isFactoryRegisteredMarket("not-an-address", [market]), false);
 });

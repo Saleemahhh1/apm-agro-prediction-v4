@@ -84,7 +84,7 @@ export default function RegionalCommodityPrices({ profile, onCreatePrediction })
                         location: scope === "country" && record.administrativeArea ? record.administrativeArea + ", " + (profile?.country || "") : (profile?.state && scope === "state" ? profile.state + ", " : "") + (profile?.country || ""),
                         source: "FAO GIEWS FPMA", sourceUrl: data.sourceUrl, priceType: record.priceType,
                         scope
-                      })} className="mt-3 block text-left text-xl font-extrabold text-apmGold hover:underline focus:outline-none focus:ring-2 focus:ring-apmGreen/50" aria-label={"Create a prediction using " + item.label + " price"}>{formatPrice(record)}</button>
+                      })} title="Use this price to create a prediction" className="mt-3 block cursor-pointer rounded px-1 text-left text-xl font-extrabold text-apmGold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apmGreen/60" aria-label={"Create a prediction using " + item.label + " price"}>{formatPrice(record)}</button>
                       <p className="mt-1 text-[10px] text-white/45">per {record.unit}</p>
                       {record.convertedPrice != null && record.originalCurrency && record.originalCurrency !== record.displayCurrency && <p className="mt-1 text-[10px] text-white/40">Source: {Number(record.originalPrice).toLocaleString(undefined,{maximumFractionDigits:2})} {record.originalCurrency} · FX date: {record.fxDate || "same currency"}</p>}
                       {record.convertedPrice == null && <p className="mt-1 text-[10px] text-apmGold/70">Showing original source currency; conversion quote unavailable.</p>}

@@ -42,7 +42,7 @@ export default function GlobalCommodityPrices({onCreatePrediction}){
                     currency: "USD", unit: record.unit, location: record.country,
                     source: record.source || "FAO GIEWS FPMA", sourceUrl: data.sourceUrl,
                     periodicity: record.periodicity, scope: "global"
-                  })} className="text-sm font-extrabold text-apmGold hover:underline">{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(record.priceUSD)}</button><p className="text-[9px] text-white/40">per {record.unit}</p></div></div>
+                  })} title="Use this benchmark price to create a prediction" aria-label={"Create a prediction using " + item.label + " global benchmark"} className="cursor-pointer rounded px-1 text-sm font-extrabold text-apmGold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apmGold/60">{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4}).format(record.priceUSD)}</button><p className="text-[9px] text-white/40">per {record.unit}</p></div></div>
                   <PriceHistorySparkline history={record.history} valueKey="priceUSD" stroke="#c9a64b" />
                   <p className="mt-1 text-[9px] text-white/40">{record.date} · {record.periodicity} · {record.source}</p>
                 </div>)}

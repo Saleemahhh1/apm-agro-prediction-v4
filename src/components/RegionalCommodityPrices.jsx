@@ -106,7 +106,7 @@ export default function RegionalCommodityPrices({ profile, onCreatePrediction })
                             currency: market.displayCurrency || market.currency, unit: market.unit,
                             location: profile?.country || "", source: "FAO GIEWS FPMA",
                             sourceUrl: data.sourceUrl, priceType: market.priceType, scope: "country"
-                          })} className="shrink-0 font-semibold text-apmGold hover:underline">{formatPrice(market)}</button>
+                          })} title="Use this market price to create a prediction" aria-label={"Create a prediction using " + market.market + " price"} className="shrink-0 cursor-pointer rounded px-1 font-semibold text-apmGold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apmGold/60">{formatPrice(market)}</button>
                         </div>
                       ))}
                     </div>

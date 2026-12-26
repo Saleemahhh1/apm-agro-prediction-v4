@@ -9,6 +9,7 @@ import { getV2UserPositions, claimV2Position } from "../utils/v2MarketHelpers";
 import StakeModal from "../components/StakeModal";
 import MarketResolutionCenter from "../components/MarketResolutionCenter";
 import { authApi } from "../utils/authApi";
+import { parseMarketQuestion } from "../utils/marketQuestion";
 
 export default function MarketDetails({ account: connectedAccount }) {
   const { id } = useParams();
@@ -129,6 +130,14 @@ export default function MarketDetails({ account: connectedAccount }) {
 
   const account = connectedAccount || "";
   const isOpen = status === "Open" && !market.tradingPaused;
+  const parsedQuestion = parseMarketQuestion(market.question);
+  const snapshotEntries = Object.entries(parsedQuestion.snapshot);
+  const sourceUrl = parsedQuestion.snapshot["Source URL"];
+  let safeSourceUrl = "";
+  try {
+    const parsedUrl = new URL(sourceUrl);
+    if (parsedUrl.protocol === "https:") safeSourceUrl = parsedUrl.href;
+  } catch { /* Keep untrusted source URLs as plain text. */ }
 
   return (
     <div className="px-6 py-8 max-w-3xl mx-auto text-white">
@@ -140,10 +149,54 @@ export default function MarketDetails({ account: connectedAccount }) {
         <button onClick={refreshMarket} className="text-sm text-apmGold underline">Refresh data</button>
       </div>
 
-      <h1 className="text-3xl font-bold mb-2">{market.question}</h1>
-      <p className="text-white/60 mb-4">Market contract: <span className="break-all">{id}</span></p>
-      {market.deadline > 0 && (
-        <p className="text-sm text-white/60 mb-6">Deadline: {new Date(market.deadline * 1000).toLocaleString()}</p>
+      <section className="mb-6 rounded-2xl border border-apmGold/20 bg-gradient-to-br from-[#102018] to-[#10151b] p-5 sm:p-6">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-apmGreen/30 bg-apmGreen/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-apmGreen">Market question</span>
+          <span className="text-xs text-white/45">BNB Testnet · V{market.version || 1}</span>
+        </div>
+        <h1 className="break-words text-2xl font-extrabold leading-tight text-white sm:text-3xl">{parsedQuestion.title || "Untitled prediction market"}</h1>
+        <div className="mt-4 grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Market deadline</p>
+            <p className="mt-1 text-sm font-semibold text-white">{market.deadline > 0 ? new Date(market.deadline * 1000).toLocaleString() : "Not available"}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Market contract</p>
+            <p className="mt-1 break-all text-xs text-white/65">{id}</p>
+          </div>
+        </div>
+      </section>
+
+      {parsedQuestion.criteria && (
+        <section className="mb-5 rounded-2xl border border-white/10 bg-darkBg/55 p-5">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-apmGold">Resolution criteria</h2>
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-white/80">{parsedQuestion.criteria}</p>
+        </section>
+      )}
+
+      {snapshotEntries.length > 0 && (
+        <section className="mb-6 rounded-2xl border border-apmGreen/20 bg-apmGreen/[0.04] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-apmGreen">Market reference snapshot</h2>
+            <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-white/50">Context only · Not a live quote</span>
+          </div>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+            {snapshotEntries.filter(([key]) => key !== "Source URL").map(([key, value]) => (
+              <div key={key} className="min-w-0 rounded-xl border border-white/5 bg-black/20 p-3">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-white/40">{key}</dt>
+                <dd className="mt-1 break-words text-sm font-semibold leading-6 text-white/85">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {sourceUrl && (
+            <div className="mt-4 border-t border-white/10 pt-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Data source</p>
+              {safeSourceUrl
+                ? <a href={safeSourceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block break-all text-xs font-semibold text-apmGreen underline underline-offset-2">Open original source ↗</a>
+                : <p className="mt-1 break-all text-xs text-white/65">{sourceUrl}</p>}
+            </div>
+          )}
+        </section>
       )}
 
       <div className="grid grid-cols-2 gap-4 mb-8">

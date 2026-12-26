@@ -69,7 +69,7 @@ export default function WorldBankPinkSheet({ onCreatePrediction }) {
                                 currency: "USD", unit: record.unit, location: "Global benchmark",
                                 source: record.source || "World Bank Pink Sheet", sourceUrl: data.sourceUrl,
                                 periodicity: "Monthly", scope: "global"
-                              })} className="text-sm font-extrabold text-apmGold hover:underline">{formatPrice(record.price)} USD</button>
+                              })} title="Use this benchmark price to create a prediction" aria-label={"Create a prediction using " + item.label + " benchmark price"} className="cursor-pointer rounded px-1 text-sm font-extrabold text-apmGold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apmGold/60">{formatPrice(record.price)} USD</button>
                               <p className="text-[9px] text-white/45">{record.unit}</p>
                             </div>
                           </div>
